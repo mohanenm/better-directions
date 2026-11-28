@@ -35,6 +35,7 @@ import { NodeIndex } from "../src/router/snap";
 import { ART_LENGTHS } from "../src/ui/url";
 import {
   detourLimitSeconds,
+  DRINK_LEG_LIMIT_M,
   loopLimitSeconds,
   nodePromiseBroken,
   passagePromiseBroken,
@@ -404,6 +405,10 @@ function planners(get: () => Setup, runs: number, seedBase: number): void {
           expect(c.route.nodes.at(-1)).toBe(end ?? start);
           for (const s of c.stops) expect(c.route.nodes).toContain(graph.tail(s.dirEdge));
           expect(c.stops.length).toBeLessThanOrEqual(theme === "art" ? 8 : 6);
+          // The legs are the route, and between two drinking stops none is over the limit.
+          expect(c.legM).toHaveLength(c.stops.length + 1);
+          expect(c.legM.reduce((a, b) => a + b, 0)).toBeCloseTo(c.route.lengthM, 0);
+          if (theme !== "art") for (const m of c.legM.slice(1, -1)) expect(m).toBeLessThanOrEqual(DRINK_LEG_LIMIT_M);
         },
       ),
       { numRuns: Math.ceil(runs / 5), seed: seedBase + 5 },

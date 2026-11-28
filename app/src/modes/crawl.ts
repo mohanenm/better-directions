@@ -15,8 +15,10 @@ import { joinRoutes } from "./plan-mode";
 import { costOfFun, type CostOfFun } from "./stats";
 
 export { CRAWL_MINUTES, CRAWL_THEMES, MAX_STOPS, MIN_STOPS } from "./options";
-/** Keep evening walks between bars short. */
-const MAX_DRINK_GAP_M = 600;
+/** Keep evening walks between bars short: candidates within this straight line of the last stop... */
+const MAX_DRINK_HOP_M = 600;
+/** ...and no walked leg between two drinking stops over this (about ten minutes). */
+export const MAX_DRINK_LEG_M = 800;
 const DETOUR = 1.3;
 const SPEED_MS = 1.3;
 
@@ -41,6 +43,8 @@ export interface CrawlPlan {
   stops: CrawlStop[];
   /** Walking time of each leg, start to first stop through last stop to the end. */
   legSeconds: number[];
+  /** Walked length of each leg, in the same order. */
+  legM: number[];
   longestLegM: number;
   notes: string[];
   /** Per stop, a note about its hours ("may be closed in the evening", "hours not mapped"). */
@@ -174,21 +178,59 @@ export function planCrawl(router: Router, fi: FeatureIndex, opts: CrawlOptions):
   if (pool.length < MIN_STOPS) return null;
 
   const model = crawlModel(fi, opts.theme);
+  const routeStops = (stops: CrawlStop[]) => routeLegs(router, model, [startNode, ...stops.map((s) => g.tail(s.dirEdge)), endNode], capSeconds);
+  /** The first walked leg between two drinking stops that's too long, as the index of its far stop, or -1. */
+  const tooFar = (legs: Route[]): number => {
+    if (!drinks) return -1;
+    for (let k = 1; k < legs.length - 1; k++) if (legs[k]!.lengthM > MAX_DRINK_LEG_M) return k;
+    return -1;
+  };
+  /**
+   * Route the legs. Drop the last stop until the walk fits the time; then, for drinking crawls,
+   * while a walked leg between stops is too long, swap its far stop for a nearer unused one, or
+   * drop it.
+   */
+  const fitStops = (initial: CrawlStop[], spacing: number): { stops: CrawlStop[]; legs: Route[] } | null => {
+    let stops = initial;
+    for (let guard = 0; guard < 4 * MAX_STOPS.art && stops.length >= MIN_STOPS; guard++) {
+      const legs = routeStops(stops);
+      if (!legs) {
+        stops = stops.slice(0, -1);
+        continue;
+      }
+      const far = tooFar(legs);
+      if (far < 0) return { stops, legs };
+      const swapped = swapNearer(stops, far, spacing);
+      stops = swapped ?? [...stops.slice(0, far), ...stops.slice(far + 1)];
+    }
+    return null;
+  };
+  /** Stops with the one at `far` replaced by the nearest unused stop that keeps both its legs short, or null. */
+  const swapNearer = (stops: CrawlStop[], far: number, spacing: number): CrawlStop[] | null => {
+    const prev = at(fi, stops[far - 1]!);
+    const next = far + 1 < stops.length ? at(fi, stops[far + 1]!) : null;
+    const candidates = pool
+      .filter((s) => !stops.includes(s))
+      .map((s) => ({ s, p: at(fi, s) }))
+      .filter(({ s, p }) => haversineM(prev, p) <= MAX_DRINK_HOP_M && stops.every((c, i) => i === far || haversineM(at(fi, c), at(fi, s)) >= spacing))
+      .map(({ s, p }) => ({ s, d: haversineM(prev, p) + (next ? haversineM(p, next) : 0) }))
+      .sort((a, b) => a.d - b.d || a.s.index - b.s.index)
+      .slice(0, 3);
+    for (const { s } of candidates) {
+      const trial = [...stops.slice(0, far), s, ...stops.slice(far + 1)];
+      const legs = routeStops(trial);
+      if (legs && !legs.slice(far, far + 2).some((l, i) => far + i < legs.length - 1 && l.lengthM > MAX_DRINK_LEG_M)) return trial;
+    }
+    return null;
+  };
   // Start tight and spread out while the walk is well under the chosen length.
   let best: { stops: CrawlStop[]; legs: Route[] } | null = null;
   for (const spacing of [120, 200, 320, 500]) {
-    let stops = pickStops(fi, pool, count, start, end, spacing, drinks ? MAX_DRINK_GAP_M : budgetM / 2);
+    let stops = pickStops(fi, pool, count, start, end, spacing, drinks ? MAX_DRINK_HOP_M : budgetM / 2);
     if (stops.length < MIN_STOPS) break;
     stops = twoOpt(fi, stops, start, end);
-    // Route the legs; drop the last stop until it fits the time.
-    while (stops.length >= MIN_STOPS) {
-      const legs = routeLegs(router, model, [startNode, ...stops.map((s) => g.tail(s.dirEdge)), endNode], capSeconds);
-      if (legs) {
-        best = { stops, legs };
-        break;
-      }
-      stops = stops.slice(0, -1);
-    }
+    const fitted = fitStops(stops, spacing);
+    if (fitted) best = fitted;
     const total = best ? best.legs.reduce((s, l) => s + l.timeS, 0) : 0;
     if (!best || total >= capSeconds * 0.6 || best.stops.length < count) break;
   }
@@ -217,6 +259,7 @@ export function planCrawl(router: Router, fi: FeatureIndex, opts: CrawlOptions):
     stats,
     stops: best.stops,
     legSeconds,
+    legM: best.legs.map((l) => l.lengthM),
     longestLegM,
     notes,
     stopNotes,

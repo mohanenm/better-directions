@@ -36,7 +36,17 @@ describe("crawls on Lyon", () => {
     const c = planCrawl(router, fi, { theme: "pub", stops: 20, minutes: 60, start: terreaux, end: null })!;
     expect(c.stops.length).toBeLessThanOrEqual(MAX_STOPS.pub);
     expect(c.notes.some((n) => n.startsWith("Drink responsibly"))).toBe(true);
-    expect(c.longestLegM).toBeLessThanOrEqual(1200);
+    expect(c.longestLegM).toBeLessThanOrEqual(800);
+  });
+
+  it("never walks more than 800 m between drinking stops, whatever the start", () => {
+    for (const [lon, lat] of [[4.8336, 45.7675], [4.8357, 45.764], [4.8424, 45.7457], [4.8593, 45.7606], [4.8274, 45.7606]] as const) {
+      for (const theme of ["pub", "wine"] as const) {
+        const c = planCrawl(router, fi, { theme, stops: 6, minutes: 90, start: node(lon, lat), end: null });
+        if (!c) continue;
+        for (const m of c.legM.slice(1, -1)) expect(m).toBeLessThanOrEqual(800);
+      }
+    }
   });
 
   it("skipping a stop picks another and keeps the count", () => {

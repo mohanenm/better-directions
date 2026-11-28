@@ -52,7 +52,7 @@
           <fieldset class="choice segmented kinds">
             <legend class="visually-hidden">Kind of walk</legend>
             <label><input type="radio" name="kind" value="route" checked> A to B</label>
-            <label><input type="radio" name="kind" value="crawl"> Crawl</label>
+            <label id="kind-crawl"><input type="radio" name="kind" value="crawl"> Crawl</label>
             <label><input type="radio" name="kind" value="workout"> Workout</label>
             <label><input type="radio" name="kind" value="draw"> Draw</label>
           </fieldset>
@@ -101,6 +101,7 @@
               <label><input type="radio" name="crawl-theme" value="pub"> Pubs and bars</label>
               <label><input type="radio" name="crawl-theme" value="wine"> Wine bars and shops</label>
             </fieldset>
+            <p class="help" id="crawl-theme-note" hidden></p>
             <label for="crawl-count">Stops</label>
             <select id="crawl-count"></select>
             <fieldset class="choice segmented">

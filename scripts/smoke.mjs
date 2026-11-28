@@ -56,6 +56,12 @@ const CASES = [
   // No time limit, from a link: the box is ticked and the link keeps it.
   { name: "no-limit", width: 390, height: 844, mobile: true, noLimit: true,
     query: "?area=arlington&from=-77.04670,38.82970&to=-77.09540,38.88680&fromName=Potomac%20Yard&toName=Clarendon&mode=parks&nolimit=1" },
+  // Themes an area can't support are hidden: a wine-crawl link in Chicago becomes a pub crawl,
+  // and Newberg has no Crawl at all.
+  { name: "chicago-wine", width: 390, height: 844, mobile: true, crawl: true, themes: { hidden: ["wine"], checked: "pub", crawlKind: true },
+    query: "?area=chicago&from=-87.62780,41.88190&fromName=The%20Loop&crawl=wine&count=4&len=45" },
+  { name: "newberg-no-crawl", width: 390, height: 844, mobile: true, expectRoute: false, themes: { crawlKind: false },
+    query: "?area=newberg&kind=crawl" },
   // A crafted link naming a prototype property once stopped the page from starting.
   { name: "prototype-link", width: 390, height: 844, mobile: true, query: "?open=constructor&kind=__proto__", expectRoute: false },
   // A GPS fix stays out of the address bar until a planned walk snaps it, and "My location" never goes in.
@@ -252,6 +258,17 @@ async function runCase(c) {
       footer: document.querySelector('.attribution').textContent.includes('No elevation data'),
       hillsOff: document.querySelector('input[name="workout-focus"][value="hills"]').disabled })`));
     for (const [k, ok] of Object.entries(seen)) if (!ok) problems.push(`no elevation: ${k} doesn't say so`);
+  }
+  if (c.themes) {
+    const seen = JSON.parse(await evaluate(`JSON.stringify({
+      hidden: [...document.querySelectorAll('input[name="crawl-theme"]')].filter((r) => r.closest('label').hidden).map((r) => r.value),
+      checked: document.querySelector('input[name="crawl-theme"]:checked')?.value ?? null,
+      crawlKind: !document.getElementById('kind-crawl').hidden,
+      note: document.getElementById('crawl-theme-note').textContent })`));
+    if (seen.crawlKind !== c.themes.crawlKind) problems.push(`themes: Crawl ${seen.crawlKind ? "shown" : "hidden"} (${JSON.stringify(seen)})`);
+    if (c.themes.hidden && JSON.stringify(seen.hidden) !== JSON.stringify(c.themes.hidden)) problems.push(`themes: hidden ${JSON.stringify(seen.hidden)}`);
+    if (c.themes.checked && seen.checked !== c.themes.checked) problems.push(`themes: ${seen.checked} chosen`);
+    if (c.themes.hidden && !seen.note.includes("Too few wine")) problems.push(`themes: no note (${seen.note})`);
   }
   if (c.crawl) {
     const pins = await evaluate("document.querySelectorAll('.pin.stop').length");
