@@ -28,8 +28,8 @@ export interface PlanRequest {
   seed: number;
   /** Points the route must pass through, in order. */
   stops: [number, number][];
-  /** A longer walk: detours may take up to two hours instead of one (see safety/limits.ts). */
-  long: boolean;
+  /** No time limit: the detour may take up to four times the normal walk, past two hours (see safety/limits.ts). */
+  noLimit: boolean;
 }
 
 export interface WorkoutRequest {
@@ -147,13 +147,13 @@ export interface PlanResult {
   steps: Step[];
   strategy: string;
   /**
-   * Set when the better route is the normal one, or adds under a minute, and why: the normal
-   * walk already fills the time limit; it already does what the mode asks (no right turns);
-   * there's none of the mode's feature within reach; or no detour fits.
+   * Set when the better route is the normal one, or adds under a minute, and why: it already
+   * does what the mode asks (no right turns); there's none of the mode's feature within reach;
+   * or no detour fits.
    */
   sameAsNormal: SameAsNormal | null;
-  /** Whether the walker asked for a longer walk (detours up to two hours). */
-  long: boolean;
+  /** Whether the walker lifted the two-hour limit. */
+  noLimit: boolean;
   /** What the mode looks for, when the route found none of it ("staircases"), else null. */
   missingFeature: string | null;
   /** Parks along or near the better route. */

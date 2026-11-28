@@ -113,11 +113,11 @@ export class TileSource {
 
   /**
    * Load everything a trip through these points can reach. The detour cap depends on the normal
-   * route's time, which may run past the hour: then load out to that time's reach and look again,
+   * route's time, which may run past two hours: then load out to that time's reach and look again,
    * until the normal routes fit what's loaded.
    */
-  async prepareTrip(points: LonLat[], long: boolean): Promise<Loaded> {
-    let cap = long ? DETOUR.longMaxSeconds : DETOUR.maxSeconds;
+  async prepareTrip(points: LonLat[], noLimit: boolean): Promise<Loaded> {
+    let cap = DETOUR.maxSeconds;
     for (;;) {
       await this.ensure([...this.tilesAround(points), ...this.tilesWhere(tripRegion(points, cap), snapMargin(points.length))]);
       const loaded = this.current();
@@ -142,7 +142,7 @@ export class TileSource {
       }
       // Each normal leg only searched points its own time could reach, which lie inside the trip
       // region for the total; so once that total fits what's loaded, the normal routes are right.
-      const needed = detourCapSeconds(total, long);
+      const needed = detourCapSeconds(total, noLimit);
       if (needed <= cap) return loaded;
       cap = needed;
     }

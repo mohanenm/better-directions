@@ -22,8 +22,8 @@ export interface LinkState {
   toName: string | null;
   mode: ModeId;
   seed: number;
-  /** A longer walk (detours up to two hours), chosen in the planner or offered on a result. */
-  long: boolean;
+  /** No time limit (detours up to four times the normal walk), chosen in the planner or offered on a result. */
+  noLimit: boolean;
   /** GPS art: the shape to draw from `from`, and the walk length in minutes. */
   art: ShapeId | null;
   artMinutes: number;
@@ -118,7 +118,8 @@ export function parseLink(search: string, bbox: Bbox): LinkState {
     toName: parseName(q.get("toName")),
     mode: (MODE_IDS as string[]).includes(mode ?? "") ? (mode as ModeId) : DEFAULT_MODE,
     seed: Number.isInteger(seed) && seed > 0 && seed < 2 ** 31 ? seed : 1,
-    long: q.get("long") === "1",
+    // Older links' long=1 asked for up to two hours, which is now the default.
+    noLimit: q.get("nolimit") === "1",
     art: spell ? null : art,
     artMinutes: (ART_LENGTHS as readonly number[]).includes(Number(q.get("len"))) ? Number(q.get("len")) : 40,
     kind: parseKind(q, implied),
@@ -181,7 +182,7 @@ export function serializeLink(state: LinkState): string {
   if (state.stops.length) q.set("via", state.stops.map(fmt).join(";"));
   q.set("mode", state.mode);
   if (state.mode === "chaos") q.set("seed", String(state.seed));
-  if (state.long) q.set("long", "1");
+  if (state.noLimit) q.set("nolimit", "1");
   serializeKind(q, state.kind, "route");
   return `?${q.toString()}`;
 }

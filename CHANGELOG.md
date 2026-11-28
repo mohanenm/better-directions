@@ -8,11 +8,11 @@
 - Elevation for the US areas from the USGS 3D Elevation Program, so climbs and steps up are known there too.
 - Most inconvenient mode: many turns, needless ups and downs, no straight lines, and never more busy-road crossings than the normal route.
 - Crawls: art, pub and wine crawls through a chosen number of stops, looping back or ending at your To point. Stops are numbered pins you can swap or skip.
-- Workouts: loops of 20 minutes to an hour collecting staircases, hills or both, preferring lit streets for longer loops.
+- Workouts: loops of 20 minutes to two hours collecting staircases, hills or both, preferring lit streets for longer loops.
 - Park pins: parks along or near a route, with their hours. Tap one to add it as a stop; up to three stops, in order.
 - Spell a word: a walk whose trace spells 2 to 6 letters or digits, scored for readability per letter. The word stays on the device unless you choose to include it in a link.
 - Famous routes for the new mode, a crawl and a workout.
-- Longer walks: tick "Longer walk" to let a detour run to two hours, and always add up to half an hour to the normal walk, so walks that are already long still get a detour. A route that's just the normal one because the hour left no room offers "Allow a longer walk" right there. Crawls and workouts go up to two hours; shapes have a 1 h 15 option. The default stays an hour, and walks over an hour say roughly when you'd finish.
+- Longer walks: a detour may run to two hours, and may always add up to half an hour to the normal walk, so walks that are already long still get a detour. Tick "No time limit" to let it run to four times the normal walk; a route that's just the normal one because no detour fitted offers "Remove the time limit" right there. Crawls and workouts go up to two hours, spelled words too; shapes have a 1 h 15 option. Walks over an hour say roughly when you'd finish.
 - Big areas load faster: DC's and Chicago's walking graphs are cut into tiles, and the page loads only the part a request can reach. On an emulated slow phone, DC's first route takes about 9 seconds instead of 16, and Chicago's about 8 instead of 11; and the routes are exactly those the whole graph would give. Planning also skips candidates that could never fit the time cap, which changes a few routes slightly.
 - Dark mode, with a dark basemap. It follows the system setting, and a switch in the header changes it for the visit (nothing is stored).
 
@@ -42,7 +42,7 @@
 - `licenses.txt` was missing the licence texts of two shipped packages (`@protomaps/basemaps`, `murmurhash-js`); they're included, and generating the file fails if any package's text is missing.
 - On touch screens a mode tapped earlier kept its hover style and looked as selected as the one tapped since; hover styles now apply only with a real pointer.
 - Sharing feedback ("Link copied") showed behind the share dialog; it's now in the dialog, with the link to copy by hand if sharing and copying both fail.
-- A walk already over an hour, or with nothing for the chosen mode within reach, now says why the better route is the normal one, and routes are no longer named for features they don't have.
+- A walk with nothing for the chosen mode within reach, or no detour that fits, now says why the better route is the normal one, and routes are no longer named for features they don't have.
 - Shared links could reopen a slightly different route; park stops from an earlier route carried over into later ones; the dark share image's title was unreadable; the share image could crop a sliver of map.
 - A stairs workout could drop the staircases it found; crawls short of stops now say so; Spell a word no longer offers 10 letters when about 5 fit, or suggests chopped words.
 - Smaller fixes from an audit of the planner and the page: search feedback and duplicates, wording in directions, tap targets on small phones, snapping range in the Nordic areas.

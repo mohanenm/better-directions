@@ -29,14 +29,11 @@ function plan(id: string, from: P, to: P, mode: Parameters<typeof planMode>[4]) 
 }
 
 describe("the better route that is really the normal one says why", () => {
-  it("too long: Potomac Yard to Clarendon is already over an hour", () => {
+  it("a walk over an hour still has room for a detour: Potomac Yard to Clarendon", () => {
     const { p } = plan("arlington", [-77.0467, 38.8297], [-77.0954, 38.8868], "stairs");
     expect(p.normal.timeS).toBeGreaterThan(3600);
-    expect(sameAsNormalReason(p)).toBe("too-long");
-  });
-  it("too long, even when the route differs but takes the same time", () => {
-    const { p } = plan("lyon", [4.88468, 45.76472], [4.82477, 45.76749], "stairs");
-    expect(sameAsNormalReason(p)).toBe("too-long");
+    expect(p.capSeconds - p.normal.timeS).toBeGreaterThanOrEqual(1800);
+    expect(p.better.timeS).toBeLessThanOrEqual(p.capSeconds);
   });
   it("nothing here: Dundee has no public passages", () => {
     const { p } = plan("dundee", [-123.01449, 45.28104], [-123.01124, 45.28272], "buildings");

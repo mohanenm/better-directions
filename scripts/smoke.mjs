@@ -50,8 +50,12 @@ const CASES = [
     query: "?from=4.83200,45.75780&to=4.83360,45.76750&fromName=Place%20Bellecour&toName=Place%20des%20Terreaux&mode=stairs" },
   { name: "error-visible", width: 390, height: 844, mobile: true, expectRoute: false, expectError: true,
     query: "?from=4.83200,45.75780&to=4.83200,45.75780&mode=stairs&open=plan,crawl,art,spell,workout,famous,about" },
-  { name: "too-long", width: 1280, height: 800, mobile: false, tooLong: true,
+  // A walk already near two hours still gets a detour (up to half an hour more) and says when you'd finish.
+  { name: "long-walk", width: 1280, height: 800, mobile: false, longWalk: true,
     query: "?area=arlington&from=-77.04670,38.82970&to=-77.09540,38.88680&fromName=Potomac%20Yard&toName=Clarendon&mode=stairs" },
+  // No time limit, from a link: the box is ticked and the link keeps it.
+  { name: "no-limit", width: 390, height: 844, mobile: true, noLimit: true,
+    query: "?area=arlington&from=-77.04670,38.82970&to=-77.09540,38.88680&fromName=Potomac%20Yard&toName=Clarendon&mode=parks&nolimit=1" },
   // A crafted link naming a prototype property once stopped the page from starting.
   { name: "prototype-link", width: 390, height: 844, mobile: true, query: "?open=constructor&kind=__proto__", expectRoute: false },
   // A GPS fix stays out of the address bar until a planned walk snaps it, and "My location" never goes in.
@@ -232,9 +236,13 @@ async function runCase(c) {
     })())`));
     if (!seen.error || !seen.onScreen || !seen.uncovered) problems.push(`error not visible: ${JSON.stringify(seen)}`);
   }
-  if (c.tooLong) {
-    const seen = JSON.parse(await evaluate("JSON.stringify({ title: document.getElementById('route-name').textContent, notes: document.getElementById('same-note').textContent, chips: document.getElementById('mode-chips').hidden, offer: !document.getElementById('allow-long').hidden })"));
-    if (seen.title !== "Just the Normal Route" || !/capped at an hour/.test(seen.notes) || !seen.chips || !seen.offer) problems.push(`too long: not explained (${JSON.stringify(seen)})`);
+  if (c.longWalk) {
+    const seen = JSON.parse(await evaluate("JSON.stringify({ title: document.getElementById('route-name').textContent, same: !document.getElementById('same-box').hidden, chips: !document.getElementById('mode-chips').hidden, finish: document.body.textContent.includes('of walking: set off now') })"));
+    if (seen.title === "Just the Normal Route" || seen.same || !seen.chips || !seen.finish) problems.push(`long walk: no detour or no finish time (${JSON.stringify(seen)})`);
+  }
+  if (c.noLimit) {
+    const seen = JSON.parse(await evaluate("JSON.stringify({ ticked: document.getElementById('no-limit').checked, link: location.search.includes('nolimit=1') })"));
+    if (!seen.ticked || !seen.link) problems.push(`no limit: not kept (${JSON.stringify(seen)})`);
   }
   if (c.noTerrain) {
     // An area without elevation data says so: under the area picker, in the result and the footer.

@@ -33,7 +33,7 @@ On top of that, the router is checked against the README's promises by an oracle
 - `app/test/oracle.test.ts` checks every edge and node of every committed graph, with the direction flags as built, in a couple of seconds. No route can break a promise that no edge breaks. It also checks that the build keeps every tag the oracle reads. Its first run found that the README and the rules disagreed about gates tagged `access=no` with `foot=yes`. The maintainer kept the rule (explicit foot access wins on a gate or bollard), and the README now says so.
 - `app/test/safety-property.test.ts` plans random walks with every planner and checks each one: the promises, a connected path, the file's direction flags and the time limit. It covers:
   - four synthetic cost models, including an adversarial one that craves passages, stairs and places that close;
-  - every mode with random seeds, with and without Longer walk (and for the most inconvenient mode, no more busy-road crossings than the normal route);
+  - every mode with random seeds, with and without the time limit (and for the most inconvenient mode, no more busy-road crossings than the normal route);
   - routes through random stops, workouts, crawls, GPS art and spelled words.
 
   On a real graph every edge already passes, so the rules themselves are tested on tampered copies of it. In each copy:

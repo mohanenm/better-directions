@@ -28,7 +28,7 @@ const goButton = $<HTMLButtonElement>("#go");
 
 const state: LinkState = {
   from: null, to: null, fromName: null, toName: null, mode: "stairs", seed: 1, art: null, artMinutes: 40,
-  kind: "route", stops: [], workout: null, crawl: null, spell: null, spellInLink: false, long: false,
+  kind: "route", stops: [], workout: null, crawl: null, spell: null, spellInLink: false, noLimit: false,
 };
 /** Names for the stops the user picked (links carry only the points). */
 const stopNames: string[] = [];
@@ -320,7 +320,7 @@ function syncInputs(): void {
     routeMap?.setMarker(end, state[end]);
   });
   syncModes();
-  $<HTMLInputElement>("#long-walk").checked = state.long;
+  $<HTMLInputElement>("#no-limit").checked = state.noLimit;
 }
 
 /** After an end is chosen: plan a route once both are set, else say what's next. */
@@ -465,16 +465,16 @@ $("#shuffle").addEventListener("click", () => {
   if (state.from && state.to) requestPlan();
 });
 
-// --- Longer walks ----------------------------------------------------------------------------------
+// --- No time limit --------------------------------------------------------------------------------
 
-/** Opting in to a longer walk lets the detour run to two hours instead of one (see safety/limits.ts). */
-$<HTMLInputElement>("#long-walk").addEventListener("change", (e) => setLong((e.target as HTMLInputElement).checked));
-// Offered on a result that's just the normal route because the hour left no room.
-$("#allow-long").addEventListener("click", () => setLong(true));
+/** Lifting the two-hour limit lets the detour run to four times the normal walk (see safety/limits.ts). */
+$<HTMLInputElement>("#no-limit").addEventListener("change", (e) => setNoLimit((e.target as HTMLInputElement).checked));
+// Offered on a result that's just the normal route because two hours left no room.
+$("#allow-long").addEventListener("click", () => setNoLimit(true));
 
-function setLong(long: boolean): void {
-  state.long = long;
-  $<HTMLInputElement>("#long-walk").checked = long;
+function setNoLimit(noLimit: boolean): void {
+  state.noLimit = noLimit;
+  $<HTMLInputElement>("#no-limit").checked = noLimit;
   writeLink();
   if (state.from && state.to) requestPlan();
 }
@@ -524,7 +524,7 @@ function requestPlan(): void {
     mode: state.mode,
     seed: state.seed,
     stops: state.stops,
-    long: state.long,
+    noLimit: state.noLimit,
   });
 }
 
@@ -541,8 +541,7 @@ function onPlan(result: PlanResult): void {
   drawRoutes(result.normal, result.better);
   routeMap?.setPins(result.pins, parkActions);
   renderResult(result, (at) => routeMap?.flyTo(at));
-  // When the walk already fills the time limit, every mode gives the same route: no chips to try.
-  showResult(`${state.fromName ?? "Your start"} to ${state.toName ?? "your end"}`, result.sameAsNormal !== "too-long");
+  showResult(`${state.fromName ?? "Your start"} to ${state.toName ?? "your end"}`, true);
   // Screen readers hear the result; sighted users see it in the card.
   const same = sameRouteNote(result);
   $("#announcer").textContent = `Route ready. ${same ?? result.summary} Directions follow the notes.`;

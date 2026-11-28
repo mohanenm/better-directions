@@ -94,27 +94,20 @@ function renderCard(name: string, summary: string, stats: [string, string][], b:
 const duration = (minutes: number) => (minutes < 60 ? `${minutes} minutes` : `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(2, "0")}`);
 
 /**
- * How long the walk could take as a longer walk, when that's worth offering: the walker hasn't
- * asked for one, and the route is the normal one because the hour left no room. Else null.
+ * How long the walk could take with no time limit, when that's worth offering: the walker hasn't
+ * lifted it, and no detour fitted within the limit, which lifting it would raise. Else null.
  */
 export function longerWalkOffer(r: PlanResult): string | null {
-  if (r.long || (r.sameAsNormal !== "too-long" && r.sameAsNormal !== "no-detour")) return null;
+  if (r.noLimit || r.sameAsNormal !== "no-detour") return null;
   const longCap = detourCapSeconds(r.normalStats.timeS, true);
   return longCap - r.capMinutes * 60 >= 5 * 60 ? duration(Math.floor(longCap / 60)) : null;
 }
 
 /** Why the better route is (nearly) the normal one, or null when it isn't. */
 export function sameRouteNote(r: PlanResult): string | null {
-  const minutes = Math.max(1, Math.round(r.normalStats.timeS / 60));
-  const stops = r.strategy === "via-stops";
   const longer = longerWalkOffer(r);
-  const offerLonger = longer ? ` As a longer walk it could take up to ${longer}.` : "";
+  const offerLonger = longer ? ` With no time limit it could take up to ${longer}.` : "";
   switch (r.sameAsNormal) {
-    case "too-long": {
-      const cap = r.long ? "two hours" : "an hour";
-      const offer = offerLonger || ` ${stops ? "Drop a stop, or pick" : "Pick"} places closer together, or plan a loop from your start.`;
-      return `This walk${stops ? " with its stops" : ""} already takes ${minutes} minutes and detours are capped at ${cap}, so every mode gives the normal route.${offer}`;
-    }
     case "already":
       return "The normal route already has no right turns, so it's the better route too.";
     case "nothing-here":
@@ -146,12 +139,12 @@ export function renderResult(r: PlanResult, onStep: (at: [number, number]) => vo
   const info = [
     ...(!same && r.missingFeature ? [`This route doesn't pass any ${r.missingFeature}: there are none within reach, so it's just a different way round.`] : []),
     ...(r.strategy === "via-stops" ? ["Goes through the stops you picked, in order. The normal route goes through them too."] : []),
-    ...(r.sameAsNormal !== "too-long" && r.pins.some((p) => p.kind === "park") ? [`Tap a green park pin on the map to add it as a stop (up to ${MAX_LINK_STOPS}).`] : []),
+    ...(r.pins.some((p) => p.kind === "park") ? [`Tap a green park pin on the map to add it as a stop (up to ${MAX_LINK_STOPS}).`] : []),
   ];
   const finish = finishNote(r.betterStats.timeS);
   renderCard(planTitle(r), r.summary, statItems(r), r.betterStats, info, finish ? [finish] : [], r.steps, ["Better route", "Normal route"], onStep);
   // Why it's just the normal route goes straight under the name, where it can't be missed, with a
-  // button for a longer walk when that would leave room.
+  // button to lift the time limit when that would leave room.
   get("same-note").textContent = same ?? "";
   get("same-box").hidden = !same;
   get("allow-long").hidden = !longerWalkOffer(r);
