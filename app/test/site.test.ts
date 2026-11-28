@@ -11,7 +11,7 @@ import { BASE, CSP } from "../../vite.config";
 
 const DIST = fileURLToPath(new URL("../../dist/", import.meta.url));
 const built = existsSync(join(DIST, "index.html"));
-const SIZE_BUDGET_MB = 300; // six areas come to about 185 MB
+const SIZE_BUDGET_MB = 300; // eleven areas come to about 281 MB: one more area won't fit
 /** The only external sites the page links to (user-initiated attribution links, never fetched). */
 const LINK_HOSTS = new Set(["www.openstreetmap.org", "protomaps.com"]);
 

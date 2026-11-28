@@ -19,7 +19,7 @@ It's a static site with no server, accounts or tracking. Routes are planned on y
 - **Parks**: collects parks. Terreaux to Croix-Rousse passes eight.
 - **Snacks**: bakeries, pâtisseries, chocolatiers, ice cream and cafés. Bellecour to Terreaux: 4 bakeries and 10 other stops for 4 extra minutes.
 - **Left turns only**: left or straight on, never right if it can help it. Saint-Jean to Fourvière: 33 lefts, no rights.
-- **Most inconvenient**: zig-zags, needless ups and downs, nothing straight, but never more busy-road crossings than the normal route. Bellecour to the Terreaux: 220 turns, and 158 places where it could have gone straight.
+- **Most inconvenient**: zig-zags, needless ups and downs, nothing straight, but never more busy-road crossings than the normal route. Bellecour to the Terreaux: 136 turns, and 96 places where it could have gone straight.
 - **Random**: a detour picked by a seed, so the same link gives the same route. The scenic route. Very scenic.
 
 Every route gets a name, and can be shared as a link or as an image drawn on your phone. Parks near the route show as pins; tap one to add it as a stop. A few famous routes are listed in the planner to try.

@@ -1,6 +1,6 @@
 [project]
 name = "better-directions-pipeline"
-version = "0.1.0"
+version = "1.0.0"
 description = "Offline graph build tooling for Better Directions (not a published package)"
 requires-python = ">=3.12"
 

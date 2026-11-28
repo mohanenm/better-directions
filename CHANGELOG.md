@@ -28,6 +28,7 @@
 - Modes are listed with a description each, and have shorter names: Through buildings, Trails, Stairs, Parks, Snacks, Left turns only and Random. Links using the old mode ids still work.
 - Copy, route names and directions are drier and plainer. The safety notice is unchanged.
 - Passages and corridors through buildings that aren't public-facing (flats, offices, university buildings, hospitals) are no longer routed through unless they're tagged public, have a street name, or are confirmed against the city's list. In Lyon this removes the Université Lyon 1 campus corridors and about 150 private-looking passages.
+- Claims checked against the code: the sample routes are regenerated, the per-mode examples re-measured, the site size and the `pmtiles` checksum described as they are, and the package versions match the last release.
 - Documentation rewritten as project documentation; working notes no longer live in the repository.
 
 ### Fixed
