@@ -1,6 +1,6 @@
 /**
  * Spell a word with a walk. Letters are laid out left to right, sized so the whole walk fits in
- * an hour, and tried at a few rotations (including the local street grid's), sizes and offsets.
+ * two hours, and tried at a few rotations (including the local street grid's), sizes and offsets.
  * Each stroke is traced with the GPS-art corridor search; between strokes the walk takes the
  * shortest way to the next one ("pen up"), drawn differently on the map. Readability is scored
  * per letter. Every piece is an ordinary router route, so all the safety checks apply.
@@ -18,7 +18,7 @@ type XY = [number, number];
 
 const SPEED_MS = 1.3;
 const STREET_FACTOR = 1.35;
-/** Leave room for the router's detours: plan the template for this share of the hour. */
+/** Leave room for the router's detours: plan the template for this share of the limit. */
 const PLAN_SHARE = 0.8;
 /** Below this letter height a grid can't draw the letters; above it the walk gets silly. */
 export const MIN_HEIGHT_M = 160;
@@ -60,7 +60,7 @@ function unitLength(strokes: XY[][]): number {
   return len;
 }
 
-/** The tallest letters whose walk should fit the hour, or null if even the smallest won't. */
+/** The tallest letters whose walk should fit the limit, or null if even the smallest won't. */
 export function heightFor(word: string): number | null {
   const strokes = layout(word).letters.flatMap((l) => l.strokes);
   const fit = (LOOP_MAX_SECONDS * PLAN_SHARE * SPEED_MS) / (STREET_FACTOR * unitLength(strokes));

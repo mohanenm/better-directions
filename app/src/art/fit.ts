@@ -16,7 +16,7 @@ import type { FeatureIndex } from "../modes/features";
 import type { CostModel, Route, Router } from "../router/astar";
 import type { NodeIndex } from "../router/snap";
 import { assertRouteSafe } from "../router/verify";
-import { DETOUR, LOOP_MAX_SECONDS } from "../safety/limits";
+import { LONG_SHAPE_MAX_SECONDS, LOOP_MAX_SECONDS, SHAPE_MAX_SECONDS } from "../safety/limits";
 import { SHAPES, type ShapeId } from "./shapes";
 
 type XY = [number, number];
@@ -51,8 +51,7 @@ export const clampArtMinutes = (minutes: number): number => Math.max(15, Math.mi
  * add detours), and up to an hour and a half for the long, over-an-hour option. Shapes don't
  * follow the longer-walk limit: a bigger drawing isn't a better one.
  */
-const LONG_SHAPE_MAX_SECONDS = 90 * 60;
-export const artCapSeconds = (minutes: number): number => (clampArtMinutes(minutes) > 60 ? LONG_SHAPE_MAX_SECONDS : DETOUR.maxSeconds);
+export const artCapSeconds = (minutes: number): number => (clampArtMinutes(minutes) > 60 ? LONG_SHAPE_MAX_SECONDS : SHAPE_MAX_SECONDS);
 
 export function sizeForMinutes(shape: ShapeId, minutes: number): number {
   const pts = SHAPES[shape].points;

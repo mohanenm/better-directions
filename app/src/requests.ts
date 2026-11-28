@@ -29,7 +29,7 @@ import type { ArtRequestMsg, CrawlRequest, FromWorker, Pin, PlanRequest, SpellRe
 export function prepareRequest(source: TileSource, msg: ToWorker): Promise<Loaded> {
   switch (msg.type) {
     case "plan":
-      return source.prepareTrip([msg.from, ...msg.stops.slice(0, MAX_STOPS), msg.to], msg.long);
+      return source.prepareTrip([msg.from, ...msg.stops.slice(0, MAX_STOPS), msg.to], msg.noLimit);
     case "crawl":
       return source.prepareFixedTrip([msg.start, msg.end ?? msg.start], crawlCapSeconds(msg.minutes));
     case "workout":
@@ -116,7 +116,7 @@ export function plan(l: Loaded, req: PlanRequest): FromWorker {
   const stops = req.stops.slice(0, MAX_STOPS).map((p, i) => snap(l, p, `stop ${i + 1}`));
   const points = [start, ...stops, goal].filter((n, i, all) => i === 0 || n !== all[i - 1]);
   if (points.length < 2) throw new Error("Start and end are the same spot. Pick somewhere further away.");
-  const p = planModeVia(router, fi, points, req.mode, req.seed, req.long);
+  const p = planModeVia(router, fi, points, req.mode, req.seed, req.noLimit);
   if (!p) throw new Error("No walking route found between those points.");
   const sameAsNormal = sameAsNormalReason(p);
   const feature = MODE_FEATURE[p.mode] ?? null;
@@ -140,7 +140,7 @@ export function plan(l: Loaded, req: PlanRequest): FromWorker {
       strategy: p.strategy,
       sameAsNormal,
       missingFeature: feature && !delivered ? feature : null,
-      long: req.long,
+      noLimit: req.noLimit,
       pins: parkPins(l, p.better),
       ms: Math.round(performance.now() - t0),
     },
@@ -278,7 +278,7 @@ export class SpellError extends Error {
   }
 }
 
-/** For a name of several words, its initials if they fit an hour. A chopped word isn't offered. */
+/** For a name of several words, its initials if they fit two hours. A chopped word isn't offered. */
 function shorterWord(word: string): string | undefined {
   if (!word.includes(" ")) return undefined;
   const s = initials(word);
@@ -289,12 +289,12 @@ export function spell(l: Loaded, req: SpellRequest): FromWorker {
   const { g, router, fi, index } = l;
   const t0 = performance.now();
   const word = normaliseWord(req.word);
-  if (!isSpellable(word)) throw new SpellError(`Use 2 to 6 letters or digits; 4 or 5 is usually the most that fits an hour's walk.${word.includes(" ") && shorterWord(word) ? ` Try ${shorterWord(word)}.` : ""}`, shorterWord(word));
+  if (!isSpellable(word)) throw new SpellError(`Use 2 to 6 letters or digits.${word.includes(" ") && shorterWord(word) ? ` Try ${shorterWord(word)}.` : ""}`, shorterWord(word));
   const out = spellWord(router, fi, index, word, req.start as LonLat);
   if (!out.ok) {
     if (out.reason === "too-long") {
       const s = shorterWord(word);
-      throw new SpellError(`That's too long to walk in an hour. Short words fit best, usually 4 or 5 letters${s ? `; try ${s}` : ""}.`, s);
+      throw new SpellError(`That's too long to walk in two hours. Shorter words fit best${s ? `; try ${s}` : ""}.`, s);
     }
     throw new SpellError("Couldn't fit that word around here. Try another start, or fewer letters.", shorterWord(word));
   }

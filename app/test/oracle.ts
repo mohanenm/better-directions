@@ -210,13 +210,13 @@ const HOUR = 3600;
 
 /**
  * README: "A better route takes at most four times the normal walking time, and never more than
- * an hour unless the normal walk is longer. Tick 'Longer walk' and it may take up to two hours,
- * and may always add up to half an hour to the normal walk."
+ * two hours unless the normal walk is longer, though it may always add up to half an hour to the
+ * normal walk. Tick 'No time limit' and only the four times applies."
  */
-export function detourLimitSeconds(normalSeconds: number, longer: boolean): number {
-  const ceiling = longer ? 2 * HOUR : HOUR;
-  const limit = Math.max(normalSeconds, Math.min(4 * normalSeconds, ceiling));
-  return longer ? Math.max(limit, Math.min(normalSeconds + HOUR / 2, 4 * normalSeconds)) : limit;
+export function detourLimitSeconds(normalSeconds: number, noLimit: boolean): number {
+  if (noLimit) return 4 * normalSeconds;
+  const limit = Math.max(normalSeconds, Math.min(4 * normalSeconds, 2 * HOUR));
+  return Math.max(limit, Math.min(normalSeconds + HOUR / 2, 4 * normalSeconds));
 }
 
 /** README: "Crawls and workouts are limited to the length you pick, up to two hours". */
@@ -225,8 +225,8 @@ export const loopLimitSeconds = (minutes: number): number => Math.min(minutes * 
 /** README: "shapes to an hour, or an hour and a half for the 1 h 15 option". */
 export const shapeLimitSeconds = (minutes: number): number => (minutes > 60 ? 1.5 * HOUR : HOUR);
 
-/** Words are spelled within an hour. */
-export const WORD_LIMIT_SECONDS = HOUR;
+/** README: words are spelled within two hours. */
+export const WORD_LIMIT_SECONDS = 2 * HOUR;
 
 // --- A whole graph -------------------------------------------------------------------------------
 

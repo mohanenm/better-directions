@@ -6,7 +6,6 @@ import { Graph } from "../src/graph/graph";
 import { FeatureIndex } from "../src/modes/features";
 import { Router } from "../src/router/astar";
 import { NodeIndex } from "../src/router/snap";
-import { LOOP_MAX_SECONDS } from "../src/safety/limits";
 
 describe("the walking font", () => {
   it("has every letter and digit, inside the box", () => {
@@ -29,7 +28,7 @@ describe("the walking font", () => {
     expect(initials("ADA LOVELACE")).toBe("AL");
     expect(layout("AB").width).toBeCloseTo(0.6 + 0.3 + 0.6);
   });
-  it("sizes short words big and refuses words too long for an hour", () => {
+  it("sizes short words big and refuses words too long for two hours", () => {
     expect(heightFor("HI")).toBe(450);
     expect(heightFor("WWWWWWWWWW")).toBeNull();
   });
@@ -41,14 +40,14 @@ describe("spelling on Lyon", () => {
   const router = new Router(lyon);
   const fi = new FeatureIndex(lyon);
   const index = new NodeIndex(lyon);
-  it("spells short words in Guillotière's grid within the hour", () => {
+  it("spells short words in Guillotière's grid within two hours", () => {
     for (const word of ["HI", "LYON", "EM", "ADA"]) {
       const out = spellWord(router, fi, index, word, [4.845, 45.751]);
       expect(out.ok, word).toBe(true);
       if (!out.ok) continue;
       const r = out.result;
       console.log(`${word}: ${r.likeness}% readable, letters ${r.letters.map((l) => `${l.char} ${l.likeness}%`).join(", ")}, ${Math.round(r.route.timeS / 60)} min, ${r.heightM} m tall, ${r.rotationDeg}°`);
-      expect(r.route.timeS).toBeLessThanOrEqual(LOOP_MAX_SECONDS);
+      expect(r.route.timeS).toBeLessThanOrEqual(2 * 60 * 60);
       expect(r.letters).toHaveLength(word.length);
     }
   });

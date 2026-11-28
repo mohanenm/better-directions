@@ -156,7 +156,7 @@
             <form id="spell-form" class="tool-form" data-draw="word" novalidate hidden>
               <label for="spell-word">Word or initials</label>
               <input id="spell-word" type="text" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="spell-help">
-              <p class="help" id="spell-help">Up to 6 letters or digits; 4 or 5 usually fit an hour. The word stays on your device.</p>
+              <p class="help" id="spell-help">Up to 6 letters or digits, walked within two hours. The word stays on your device.</p>
               <label class="check"><input type="checkbox" id="spell-in-link"> Include the word in shared links</label>
               <div class="row">
                 <button type="submit">Spell it</button>
@@ -168,7 +168,7 @@
           <details class="more" id="more">
             <summary>More options</summary>
             <div class="more-body">
-              <label class="check" data-kind="route"><input type="checkbox" id="long-walk"> Longer walk: allow up to 2 h</label>
+              <label class="check" data-kind="route"><input type="checkbox" id="no-limit"> No time limit: allow over 2 h (at most 4× the normal walk)</label>
               <div class="seed-row" id="seed-row" hidden>
                 <span>Seed <output id="seed-value" for="shuffle">1</output></span>
                 <button type="button" id="shuffle" class="secondary">New seed</button>
@@ -197,7 +197,7 @@
           <h2 id="result-title" class="route-name"><span class="visually-hidden">Your route: </span><span id="route-name"></span></h2>
           <div class="callout" id="same-box" hidden>
             <p id="same-note"></p>
-            <button type="button" class="secondary" id="allow-long" hidden>Allow a longer walk</button>
+            <button type="button" class="secondary" id="allow-long" hidden>Remove the time limit</button>
           </div>
           <p class="summary" id="summary"></p>
           <div class="legend" aria-hidden="true">

@@ -9,21 +9,25 @@ const grid = loadFixture("grid.bin");
 const router = new Router(grid);
 
 describe("detour cap", () => {
-  it("is 4x the normal time, at most 60 minutes, never below the normal time", () => {
-    expect(detourCapSeconds(300)).toBe(1200);
-    expect(detourCapSeconds(1800)).toBe(3600);
-    expect(detourCapSeconds(5000)).toBe(5000);
+  it("is 4x the normal time, at most two hours, never below the normal time, and always leaves half an hour", () => {
+    expect(detourCapSeconds(300)).toBe(1200); // the 4x rule
+    expect(detourCapSeconds(500)).toBe(2000);
+    expect(detourCapSeconds(1800)).toBe(7200);
+    expect(detourCapSeconds(5000)).toBe(7200);
+    expect(detourCapSeconds(6480)).toBe(8280); // 1 h 48 may add half an hour, to 2 h 18
+    expect(detourCapSeconds(6900)).toBe(8700);
+    expect(detourCapSeconds(9000)).toBe(10800); // 2 h 30 to 3 h
     expect(Object.isFrozen(DETOUR)).toBe(true);
   });
 
-  it("is at most two hours for a longer walk, but always leaves half an hour of room", () => {
-    expect(detourCapSeconds(300, true)).toBe(1200); // the 4x rule still applies
+  it("with no time limit, is 4x the normal time", () => {
+    expect(detourCapSeconds(300, true)).toBe(1200);
     expect(detourCapSeconds(1800, true)).toBe(7200);
-    expect(detourCapSeconds(5000, true)).toBe(7200);
-    expect(detourCapSeconds(6900, true)).toBe(8700); // 1 h 55 may add half an hour
-    expect(detourCapSeconds(6480, true)).toBe(8280); // 1 h 48 to 2 h 18
-    expect(detourCapSeconds(500, true)).toBe(2000); // the 4x rule still wins for short walks
-    expect(detourCapSeconds(9000, true)).toBe(10800); // 2 h 30 to 3 h
+    expect(detourCapSeconds(5000, true)).toBe(20000);
+    expect(detourCapSeconds(9000, true)).toBe(36000);
+  });
+
+  it("loops are the length chosen, at most two hours", () => {
     expect(loopCapSeconds(45)).toBe(2700);
     expect(loopCapSeconds(120)).toBe(7200);
     expect(loopCapSeconds(240)).toBe(7200);

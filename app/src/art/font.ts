@@ -54,7 +54,7 @@ export const GLYPHS: Readonly<Record<string, Glyph>> = {
 export const LETTER_GAP = 0.3;
 export const SPACE_WIDTH = 0.5;
 export const MIN_LETTERS = 2;
-/** Even narrow 6-character words only just fit an hour; most words over 4 or 5 letters don't. */
+/** Six characters fit two hours at some size; more would make letters too small to read. */
 export const MAX_LETTERS = 6;
 
 /** Upper-cases, strips accents, keeps letters, digits and single spaces. */

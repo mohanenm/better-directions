@@ -6,7 +6,7 @@ const BBOX = { west: 4.77, south: 45.7, east: 4.93, north: 45.81 };
 
 describe("shareable links", () => {
   it("round-trips start, end, mode, seed and stops", () => {
-    const state = { from: [4.832, 45.7578] as [number, number], to: [4.8336, 45.7675] as [number, number], fromName: "Place Bellecour", toName: "Place des Terreaux", mode: "chaos" as const, seed: 42, art: null, artMinutes: 40, kind: "route" as const, stops: [[4.84, 45.76]] as [number, number][], workout: null, crawl: null, spell: null, spellInLink: false, long: false };
+    const state = { from: [4.832, 45.7578] as [number, number], to: [4.8336, 45.7675] as [number, number], fromName: "Place Bellecour", toName: "Place des Terreaux", mode: "chaos" as const, seed: 42, art: null, artMinutes: 40, kind: "route" as const, stops: [[4.84, 45.76]] as [number, number][], workout: null, crawl: null, spell: null, spellInLink: false, noLimit: false };
     const parsed = parseLink(serializeLink(state), BBOX);
     expect(parsed).toEqual(state);
   });
@@ -20,20 +20,24 @@ describe("shareable links", () => {
     expect(parsed.fromName).toBe("hi");
   });
 
-  it("keeps a longer walk in the link, and only when chosen", () => {
+  it("keeps no time limit in the link, and only when chosen", () => {
     const base = parseLink("?from=4.83,45.76&to=4.84,45.77", BBOX);
-    expect(base.long).toBe(false);
-    expect(serializeLink(base)).not.toContain("long");
-    expect(parseLink(serializeLink({ ...base, long: true }), BBOX).long).toBe(true);
+    expect(base.noLimit).toBe(false);
+    expect(serializeLink(base)).not.toContain("limit");
+    expect(parseLink(serializeLink({ ...base, noLimit: true }), BBOX).noLimit).toBe(true);
+  });
+
+  it("reads an older link's long=1 as the default, which now allows two hours", () => {
+    expect(parseLink("?from=4.83,45.76&to=4.84,45.77&long=1", BBOX).noLimit).toBe(false);
   });
 
   it("only includes the seed for random routes", () => {
-    expect(serializeLink({ from: null, to: null, fromName: null, toName: null, mode: "parks", seed: 9, art: null, artMinutes: 40, kind: "route", stops: [], workout: null, crawl: null, spell: null, spellInLink: false, long: false })).toBe("?mode=parks");
+    expect(serializeLink({ from: null, to: null, fromName: null, toName: null, mode: "parks", seed: 9, art: null, artMinutes: 40, kind: "route", stops: [], workout: null, crawl: null, spell: null, spellInLink: false, noLimit: false })).toBe("?mode=parks");
   });
 });
 
 describe("crawl and workout links", () => {
-  const base = { from: [4.832, 45.7578] as [number, number], to: [4.84, 45.76] as [number, number], fromName: "Place Bellecour", toName: "Croix-Rousse", mode: "stairs" as const, seed: 1, art: null, artMinutes: 40, stops: [], spell: null, spellInLink: false, long: false };
+  const base = { from: [4.832, 45.7578] as [number, number], to: [4.84, 45.76] as [number, number], fromName: "Place Bellecour", toName: "Croix-Rousse", mode: "stairs" as const, seed: 1, art: null, artMinutes: 40, stops: [], spell: null, spellInLink: false, noLimit: false };
   it("round-trip a crawl, with and without an end", () => {
     const loop = { ...base, kind: "crawl" as const, workout: null, crawl: { theme: "pub" as const, count: 4, minutes: 60, toEnd: false } };
     const parsed = parseLink(serializeLink(loop), BBOX);
@@ -58,9 +62,9 @@ describe("crawl and workout links", () => {
 });
 
 describe("spelled words in links", () => {
-  const base = { from: [4.845, 45.751] as [number, number], to: null, fromName: null, toName: null, mode: "stairs" as const, seed: 1, art: null, artMinutes: 40, kind: "word" as const, stops: [], workout: null, crawl: null, long: false };
+  const base = { from: [4.845, 45.751] as [number, number], to: null, fromName: null, toName: null, mode: "stairs" as const, seed: 1, art: null, artMinutes: 40, kind: "word" as const, stops: [], workout: null, crawl: null, noLimit: false };
   it("leaves the word out unless asked", () => {
-    const hidden = serializeLink({ ...base, spell: "ADA", spellInLink: false, long: false });
+    const hidden = serializeLink({ ...base, spell: "ADA", spellInLink: false, noLimit: false });
     expect(hidden).not.toContain("ADA");
     // The link still opens the word tool, just empty.
     expect(parseLink(hidden, BBOX)).toMatchObject({ spell: null, kind: "word" });
@@ -130,7 +134,7 @@ describe("place search", () => {
 
 describe("GPS art links", () => {
   it("round-trip shape and length, and ignore unknown shapes and lengths", () => {
-    const link = serializeLink({ from: [4.832, 45.7578], to: [4.84, 45.76], fromName: "Place Bellecour", toName: null, mode: "stairs", seed: 1, art: "heart", artMinutes: 55, kind: "shape", stops: [], workout: null, crawl: null, spell: null, spellInLink: false, long: false });
+    const link = serializeLink({ from: [4.832, 45.7578], to: [4.84, 45.76], fromName: "Place Bellecour", toName: null, mode: "stairs", seed: 1, art: "heart", artMinutes: 55, kind: "shape", stops: [], workout: null, crawl: null, spell: null, spellInLink: false, noLimit: false });
     expect(link).toBe("?from=4.832%2C45.7578&fromName=Place+Bellecour&art=heart&len=55");
     const parsed = parseLink(link, BBOX);
     expect(parsed.art).toBe("heart");

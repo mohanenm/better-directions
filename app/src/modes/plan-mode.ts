@@ -37,11 +37,11 @@ export function planMode(
   modeId: ModeId,
   seed = 1,
   capSeconds?: number,
-  long = false,
+  noLimit = false,
 ): ModePlan | null {
   const mode = MODES[modeId];
   const model = mode.cost(fi, seed);
-  const base = plan(router, start, goal, model, capSeconds, long);
+  const base = plan(router, start, goal, model, capSeconds, noLimit);
   if (!base) return null;
 
   let better = base.better;
@@ -92,7 +92,7 @@ export function planMode(
     // Inconvenient, not riskier: raise the crossing penalty until it crosses no more than normal.
     let fixed = false;
     for (const penalty of CROSSING_PENALTIES_S.slice(1)) {
-      const strict = plan(router, start, goal, inconvenientModel(fi, penalty), base.capSeconds, long);
+      const strict = plan(router, start, goal, inconvenientModel(fi, penalty), base.capSeconds, noLimit);
       if (!strict) break;
       const stats = costOfFun(fi, strict.better);
       if (stats.busyCrossings <= normalStats.busyCrossings) {
@@ -158,9 +158,9 @@ export function planModeVia(
   points: number[],
   modeId: ModeId,
   seed = 1,
-  long = false,
+  noLimit = false,
 ): ModePlan | null {
-  if (points.length === 2) return planMode(router, fi, points[0]!, points[1]!, modeId, seed, undefined, long);
+  if (points.length === 2) return planMode(router, fi, points[0]!, points[1]!, modeId, seed, undefined, noLimit);
   const normals: Route[] = [];
   for (let i = 0; i < points.length - 1; i++) {
     const leg = router.route(points[i]!, points[i + 1]!, NORMAL);
@@ -168,11 +168,11 @@ export function planModeVia(
     normals.push(leg);
   }
   const normal = joinRoutes(normals);
-  const capSeconds = detourCapSeconds(normal.timeS, long);
+  const capSeconds = detourCapSeconds(normal.timeS, noLimit);
   const legs: ModePlan[] = [];
   for (let i = 0; i < normals.length; i++) {
     const share = normal.timeS > 0 ? normals[i]!.timeS / normal.timeS : 1 / normals.length;
-    const leg = planMode(router, fi, points[i]!, points[i + 1]!, modeId, seed + i, capSeconds * share, long);
+    const leg = planMode(router, fi, points[i]!, points[i + 1]!, modeId, seed + i, capSeconds * share, noLimit);
     if (!leg) return null;
     legs.push(leg);
   }

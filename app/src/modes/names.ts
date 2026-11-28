@@ -8,7 +8,6 @@ import { hashUnit } from "../router/rng";
 import type { FeatureIndex } from "./features";
 import type { ModeId } from "./modes";
 import type { CostOfFun } from "./stats";
-import { DETOUR } from "../safety/limits";
 
 function choose(options: string[], seed: number, route: Route, g: FeatureIndex["g"]): string {
   // Hash whole-graph edge numbers, so a tiled graph names the route the same way.
@@ -61,17 +60,16 @@ export function deliversMode(mode: ModeId, stats: CostOfFun): boolean {
   }
 }
 
-export type SameAsNormal = "too-long" | "already" | "nothing-here" | "no-detour";
+export type SameAsNormal = "already" | "nothing-here" | "no-detour";
 
 /**
- * Whether the better route is really the normal one (or under a minute longer), and why: the
- * normal walk already fills the time limit; it already does what the mode asks; there's none of
- * the mode's feature within reach; or no detour fits. Null when there's a real detour.
+ * Whether the better route is really the normal one (or under a minute longer), and why: it
+ * already does what the mode asks; there's none of the mode's feature within reach; or no detour
+ * fits. (The time limit always leaves room: at least half an hour, or three times a short walk.)
+ * Null when there's a real detour.
  */
 export function sameAsNormalReason(p: { mode: ModeId; normal: Route; better: Route; normalStats: CostOfFun; betterStats: CostOfFun; capSeconds: number }): SameAsNormal | null {
   if (p.better.timeS - p.normal.timeS >= 60) return null;
-  // The cap is set by the walk's own length once that reaches the hour (a longer walk always has room).
-  if (p.normal.timeS >= DETOUR.maxSeconds - 60 && p.capSeconds - p.normal.timeS < 60) return "too-long";
   if (p.mode === "no-right" && p.normalStats.rightTurns === 0) return "already";
   if (MODE_FEATURE[p.mode] && !deliversMode(p.mode, p.betterStats)) return "nothing-here";
   return "no-detour";

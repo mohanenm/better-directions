@@ -81,7 +81,7 @@ async function sameEverywhere(msg: ToWorker, seed: ToWorker): Promise<void> {
   expect(answer(await prepareRequest(busy, msg), msg)).toEqual(expected);
 }
 
-const trip = (from: LonLat, to: LonLat): PlanRequest => ({ type: "plan", id: 0, from, to, fromName: "A", toName: "B", mode: "parks", seed: 1, stops: [], long: false });
+const trip = (from: LonLat, to: LonLat): PlanRequest => ({ type: "plan", id: 0, from, to, fromName: "A", toName: "B", mode: "parks", seed: 1, stops: [], noLimit: false });
 
 describe(`tiled planning answers as the whole graph does (${AREA})`, { timeout: 3_600_000 }, () => {
   it("cuts the area into tiles that join back into the whole graph", async () => {
@@ -94,8 +94,8 @@ describe(`tiled planning answers as the whole graph does (${AREA})`, { timeout: 
 
   it("answers the same trips, in every mode, with stops and longer walks", async () => {
     await fc.assert(
-      fc.asyncProperty(point, near, fc.array(near, { maxLength: 2 }), fc.constantFrom(...MODE_IDS), fc.nat({ max: 999 }), fc.boolean(), near, async (a, toB, toStops, mode, seed, long, toOther) => {
-        const msg: ToWorker = { ...trip(a, shift(a, toB)), mode, seed: seed + 1, long, stops: toStops.map((d) => shift(a, d)) };
+      fc.asyncProperty(point, near, fc.array(near, { maxLength: 2 }), fc.constantFrom(...MODE_IDS), fc.nat({ max: 999 }), fc.boolean(), near, async (a, toB, toStops, mode, seed, noLimit, toOther) => {
+        const msg: ToWorker = { ...trip(a, shift(a, toB)), mode, seed: seed + 1, noLimit, stops: toStops.map((d) => shift(a, d)) };
         await sameEverywhere(msg, trip(shift(a, toOther), shift(a, [-toOther[0], -toOther[1]])));
       }),
       { numRuns: RUNS, seed: 20261126 },

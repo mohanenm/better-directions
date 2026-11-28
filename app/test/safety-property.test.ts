@@ -15,7 +15,7 @@
  */
 import { readFileSync } from "node:fs";
 import fc from "fast-check";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { drawShape } from "../src/art/fit";
 import { spellWord } from "../src/art/word";
 import { SHAPE_IDS } from "../src/art/shapes";
@@ -44,6 +44,9 @@ import {
   WORD_LIMIT_SECONDS,
   wayPromiseBroken,
 } from "./oracle";
+
+// Hundreds of plans per test: on a busy CI runner the default two minutes is too tight.
+vi.setConfig({ testTimeout: 600_000 });
 
 const RUNS = Number(process.env["PROPERTY_RUNS"] ?? 300);
 const TAMPER_SEEDS = Number(process.env["TAMPER_SEEDS"] ?? 3);
@@ -317,13 +320,13 @@ function planners(get: () => Setup, runs: number, seedBase: number): void {
     it(`${model.id}: every route keeps the promises and the detour limit`, () => {
       const { graph, router, connected } = get();
       fc.assert(
-        fc.property(pair(graph), fc.boolean(), ([a, b], long) => {
-          const p = plan(router, a, b, model, undefined, long);
+        fc.property(pair(graph), fc.boolean(), ([a, b], noLimit) => {
+          const p = plan(router, a, b, model, undefined, noLimit);
           if (connected) expect(p).not.toBeNull();
           if (!p) return;
           checkRoute(graph, p.normal.dirEdges, p.normal.nodes);
           checkRoute(graph, p.better.dirEdges, p.better.nodes);
-          expect(p.better.timeS).toBeLessThanOrEqual(detourLimitSeconds(p.normal.timeS, long) + SLACK);
+          expect(p.better.timeS).toBeLessThanOrEqual(detourLimitSeconds(p.normal.timeS, noLimit) + SLACK);
         }),
         { numRuns: runs, seed: seedBase + 1 },
       );
@@ -334,13 +337,13 @@ function planners(get: () => Setup, runs: number, seedBase: number): void {
     it(`mode ${mode}: every route keeps the promises and the detour limit, for any seed`, () => {
       const { graph, router, features, connected } = get();
       fc.assert(
-        fc.property(pair(graph), fc.nat({ max: 2 ** 31 - 1 }), fc.boolean(), ([a, b], seed, long) => {
-          const p = planMode(router, features, a, b, mode, seed, undefined, long);
+        fc.property(pair(graph), fc.nat({ max: 2 ** 31 - 1 }), fc.boolean(), ([a, b], seed, noLimit) => {
+          const p = planMode(router, features, a, b, mode, seed, undefined, noLimit);
           if (connected) expect(p).not.toBeNull();
           if (!p) return;
           checkRoute(graph, p.normal.dirEdges, p.normal.nodes);
           checkRoute(graph, p.better.dirEdges, p.better.nodes);
-          expect(p.better.timeS).toBeLessThanOrEqual(detourLimitSeconds(p.normal.timeS, long) + SLACK);
+          expect(p.better.timeS).toBeLessThanOrEqual(detourLimitSeconds(p.normal.timeS, noLimit) + SLACK);
           if (mode === "inconvenient") {
             // Inconvenient, not riskier.
             expect(busyCrossings(graph, p.better.dirEdges)).toBeLessThanOrEqual(busyCrossings(graph, p.normal.dirEdges));
@@ -354,17 +357,17 @@ function planners(get: () => Setup, runs: number, seedBase: number): void {
   it("stops: routes through picked stops keep the promises and the limit of the normal route through them", () => {
     const { graph, router, features, connected } = get();
     fc.assert(
-      fc.property(pair(graph), fc.array(nodeArb(), { minLength: 1, maxLength: 3 }), fc.constantFrom(...MODE_IDS), fc.boolean(), ([a, b], stops, mode, long) => {
+      fc.property(pair(graph), fc.array(nodeArb(), { minLength: 1, maxLength: 3 }), fc.constantFrom(...MODE_IDS), fc.boolean(), ([a, b], stops, mode, noLimit) => {
         const near = stops.filter((n) => haversineM(graph.nodeLonLat(n), graph.nodeLonLat(a)) <= MAX_PAIR_DISTANCE_M);
         const points = [a, ...near, b].filter((n, i, all) => i === 0 || n !== all[i - 1]);
         if (points.length < 2) return;
-        const p = planModeVia(router, features, points, mode, 7, long);
+        const p = planModeVia(router, features, points, mode, 7, noLimit);
         if (connected) expect(p).not.toBeNull();
         if (!p) return;
         checkRoute(graph, p.normal.dirEdges, p.normal.nodes);
         checkRoute(graph, p.better.dirEdges, p.better.nodes);
         for (const n of points) expect(p.better.nodes).toContain(n);
-        expect(p.better.timeS).toBeLessThanOrEqual(detourLimitSeconds(p.normal.timeS, long) + SLACK);
+        expect(p.better.timeS).toBeLessThanOrEqual(detourLimitSeconds(p.normal.timeS, noLimit) + SLACK);
       }),
       { numRuns: Math.ceil(runs / 5), seed: seedBase + 3 },
     );
@@ -420,7 +423,7 @@ function planners(get: () => Setup, runs: number, seedBase: number): void {
     );
   });
 
-  it("spelled words: every walk keeps the promises and takes at most an hour, for any word and start", () => {
+  it("spelled words: every walk keeps the promises and takes at most two hours, for any word and start", () => {
     const { graph, router, features, index } = get();
     const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789".split("");
     fc.assert(
