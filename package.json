@@ -1,7 +1,7 @@
 {
   "name": "better-directions",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "A deliberately silly walking router. Static web app.",
   "license": "MIT",
   "type": "module",
