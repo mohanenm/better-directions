@@ -6,7 +6,7 @@ import { AREAS, CITY, cityData, DEFAULT_AREA, nearestArea } from "./city";
 import "./style.css";
 import { SHAPE_IDS, SHAPES, type ShapeId } from "./art/shapes";
 import { MODE_IDS, MODES, type ModeId } from "./modes/modes";
-import { CRAWL_MINUTES, MAX_STOPS, MIN_STOPS, type CrawlTheme, type WorkoutFocus } from "./modes/options";
+import { CRAWL_MINUTES, CRAWL_THEMES, MAX_STOPS, MIN_STOPS, type CrawlTheme, type WorkoutFocus } from "./modes/options";
 import { attachCombo } from "./ui/combo";
 import { FAMOUS } from "./ui/famous";
 import { createMap, type RouteMap } from "./ui/map";
@@ -109,6 +109,7 @@ function onReady(ready: ReadyInfo): void {
   $("#workout-terrain-note").hidden = !noTerrain;
   setTerrainKnown(!noTerrain);
   Object.assign(state, parseLink(window.location.search, ready.bbox));
+  fitCrawlToArea();
   // A link whose start or end isn't in this area: say so rather than silently dropping it.
   const asked = new URLSearchParams(window.location.search);
   const dropped = [asked.get("from") && !state.from ? "start" : "", asked.get("to") && !state.to && !state.crawl ? "end" : ""].filter(Boolean);
@@ -264,8 +265,22 @@ for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="dra
 }
 $<HTMLInputElement>("#crawl-end").addEventListener("change", applyKind);
 
+// --- Crawl themes this area can support ----------------------------------------------------------
+
+/** A link's crawl, fitted to this area: another theme if its own has too few stops here (pubs for wine), or no crawl at all. */
+function fitCrawlToArea(): void {
+  const themes = CITY.crawlThemes;
+  if (state.crawl && !themes.includes(state.crawl.theme)) {
+    // Wine falls back to pubs, the nearest thing, where there are pubs.
+    const theme = state.crawl.theme === "wine" && themes.includes("pub") ? "pub" : themes[0];
+    state.crawl = theme ? { ...state.crawl, theme, count: Math.min(state.crawl.count, MAX_STOPS[theme]) } : null;
+  }
+  if (state.kind === "crawl" && !themes.length) state.kind = "route";
+}
+
 // Links can set the kind before the map has loaded.
 state.kind = parseLink(window.location.search, { west: -180, south: -90, east: 180, north: 90 }).kind;
+fitCrawlToArea();
 applyKind();
 
 // --- Dialogs -------------------------------------------------------------------------------------
@@ -839,6 +854,22 @@ fillCrawlCounts("art", 5);
 document.querySelectorAll<HTMLInputElement>('input[name="crawl-theme"]').forEach((r) =>
   r.addEventListener("change", () => fillCrawlCounts(r.value as CrawlTheme, Number(crawlCount.value))),
 );
+
+const THEME_NOUN: Record<CrawlTheme, string> = { art: "artworks", pub: "pubs and bars", wine: "wine bars and shops" };
+{
+  // Themes with too few stops mapped here are hidden, and an area with none has no Crawl at all.
+  const themes = CITY.crawlThemes;
+  for (const r of document.querySelectorAll<HTMLInputElement>('input[name="crawl-theme"]')) r.closest("label")!.hidden = !themes.includes(r.value as CrawlTheme);
+  if (themes[0]) {
+    setRadio("crawl-theme", themes[0]);
+    fillCrawlCounts(themes[0], 5);
+  }
+  const missing = CRAWL_THEMES.filter((t) => !themes.includes(t));
+  $("#crawl-theme-note").textContent = missing.length ? `Too few ${missing.map((t) => THEME_NOUN[t]).join(" or ")} are mapped in ${CITY.name} for a crawl.` : "";
+  $("#crawl-theme-note").hidden = !missing.length;
+  $("#kind-crawl").hidden = !themes.length;
+}
+
 
 function syncToolForms(): void {
   if (state.crawl) {

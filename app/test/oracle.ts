@@ -225,6 +225,9 @@ export const loopLimitSeconds = (minutes: number): number => Math.min(minutes * 
 /** README: "shapes to an hour, or an hour and a half for the 1 h 15 option". */
 export const shapeLimitSeconds = (minutes: number): number => (minutes > 60 ? 1.5 * HOUR : HOUR);
 
+/** README: "no walk between two pubs or wine stops is over 800 m". */
+export const DRINK_LEG_LIMIT_M = 800;
+
 /** README: words are spelled within two hours. */
 export const WORD_LIMIT_SECONDS = 2 * HOUR;
 

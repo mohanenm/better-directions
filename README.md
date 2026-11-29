@@ -26,7 +26,7 @@ Every route gets a name, and can be shared as a link or as an image drawn on you
 
 ## Crawls and workouts
 
-A crawl visits a few artworks, pubs or wine bars in a sensible order, looping back or ending somewhere else. Stops are numbered pins you can swap or skip. Pub and wine crawls keep the walks short, prefer lit streets, and flag places whose hours suggest they close before the evening. See [docs/CRAWLS.md](docs/CRAWLS.md) for what counts as a stop.
+A crawl visits a few artworks, pubs or wine bars in a sensible order, looping back or ending somewhere else. Stops are numbered pins you can swap or skip. Pub and wine crawls never walk more than 800 m between two stops, prefer lit streets, and flag places whose hours suggest they close before the evening. Each area offers only the themes it has enough stops mapped for: wine crawls work in Lyon, Copenhagen and Dundee, and Newberg has too few stops for any crawl. The length you pick is walking time, not counting time at the stops. See [docs/CRAWLS.md](docs/CRAWLS.md) for what counts as a stop.
 
 <img src="docs/images/dc-crawl.jpg" alt="An art crawl from U Street station in DC, in dark mode: six murals and sculptures as numbered pins, 44 minutes" width="640">
 

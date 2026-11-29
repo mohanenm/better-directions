@@ -350,7 +350,7 @@ const COPENHAGEN: readonly FamousRoute[] = [
     kind: "crawl",
     title: "Nørrebro Wine",
     pitch: "Wine bars and shops around Jægersborggade and the lakes.",
-    theme: "wine", count: 4, minutes: 45,
+    theme: "wine", count: 3, minutes: 45,
     from: [12.5463, 55.6935], fromName: "Jægersborggade",
   },
 ];

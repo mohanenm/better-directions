@@ -3,6 +3,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { AREAS, nearestArea } from "../src/city";
 import { Graph } from "../src/graph/graph";
+import { planCrawl } from "../src/modes/crawl";
+import { FeatureIndex } from "../src/modes/features";
+import { CRAWL_THEMES } from "../src/modes/options";
+import { Router } from "../src/router/astar";
 import { TILED_FROM_BYTES } from "../src/graph/tiles";
 
 const file = (path: string) => new URL(`../public/${path}`, import.meta.url);
@@ -18,6 +22,17 @@ describe.each(AREAS.map((a) => [a.id, a] as const))("area %s", (id, area) => {
     expect(existsSync(file(`tiles/${id}/0/0/0.mvt`))).toBe(true);
     // Big graphs load faster in tiles, small ones whole; the page reads which from city.ts.
     expect(!!area.tiled, `${(buf.length / 1e6).toFixed(1)} MB`).toBe(buf.length >= TILED_FROM_BYTES);
+  });
+  it("offers exactly the crawl themes it has enough stops for", () => {
+    // A theme is offered if a short crawl (three stops, 45 minutes, a loop) works from any of its stops.
+    const buf = readFileSync(new URL(`../../data/${id}/graph.bin`, import.meta.url));
+    const g = Graph.fromBuffer(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+    const fi = new FeatureIndex(g);
+    const router = new Router(g);
+    const works = CRAWL_THEMES.filter((theme) =>
+      fi.crawlStops.some((s) => s.theme === theme && s.dirEdge >= 0 && planCrawl(router, fi, { theme, stops: 3, minutes: 45, start: g.tail(s.dirEdge), end: null }) !== null),
+    );
+    expect([...area.crawlThemes]).toEqual(works);
   });
   it("matches its city config", () => {
     const config = JSON.parse(readFileSync(new URL(`../../cities/${id}.json`, import.meta.url), "utf8"));
