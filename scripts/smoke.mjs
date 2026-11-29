@@ -95,7 +95,9 @@ const browser = spawn(BROWSER, [
   // GitHub's Ubuntu runners don't allow the user namespaces Chrome's sandbox needs.
   ...(process.env.CI ? ["--no-sandbox"] : []),
   "about:blank",
-], { stdio: "ignore" });
+], { stdio: ["ignore", "ignore", "pipe"] });
+let browserErrors = "";
+browser.stderr.on("data", (d) => { browserErrors = (browserErrors + d).slice(-4000); });
 
 let failures = 0;
 try {
@@ -104,10 +106,11 @@ try {
     await sleep(200);
   }
   let version;
-  for (let i = 0; i < 50 && !version; i++) {
+  // A cold start on a CI runner can take a while.
+  for (let i = 0; i < 150 && !version; i++) {
     try { version = await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); } catch { await sleep(200); }
   }
-  if (!version) throw new Error("browser didn't start");
+  if (!version) throw new Error(`the browser (${BROWSER}) didn't start in 30 s:\n${browserErrors}`);
   for (const c of CASES) {
     try { failures += await runCase(c); } catch (e) { console.log(`${c.name}: CRASHED | ${e.stack}`); failures++; }
   }
