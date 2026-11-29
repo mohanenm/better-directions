@@ -86,6 +86,8 @@ function findBrowser() {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const server = process.env.SERVE ? spawn(process.execPath, [join(import.meta.dirname, "serve-gz.mjs"), process.env.SERVE], { stdio: "inherit" }) : null;
+// If the server can't start (say the port's taken by an old one serving an old build), stop.
+server?.on("exit", (code) => { if (code) { console.log(`FAILED: the server for ${process.env.SERVE} exited (${code})`); process.exit(1); } });
 const profile = mkdtempSync(join(tmpdir(), "bd-profile-"));
 const browser = spawn(BROWSER, [
   "--headless=new", "--no-first-run", `--user-data-dir=${profile}`, `--remote-debugging-port=${PORT}`,
@@ -394,15 +396,17 @@ async function runCase(c) {
     checks.summary = /Normal: \d+ min\. Better: \d+ min/.test(summary) || /likeness|-minute loop|min of walking|readable/.test(summary);
     checks.seedRowHiddenUnlessChaos = await evaluate("(getComputedStyle(document.getElementById('seed-row')).display === 'none') === !location.search.includes('mode=chaos')");
     // The result replaces the planner, and its directions start within the first screen or so of
-    // it (later only when there are many warnings, which come first).
+    // it. Warnings come first and can be as long as they need: what's above them must fit.
     const view = JSON.parse(await evaluate(`JSON.stringify((() => {
       const panel = document.getElementById('panel');
       const top = document.getElementById('result').getBoundingClientRect().top + panel.scrollTop - panel.getBoundingClientRect().top;
-      const directions = document.getElementById('directions-title').getBoundingClientRect().top + panel.scrollTop - panel.getBoundingClientRect().top;
+      const warnings = document.getElementById('warnings');
+      const next = warnings.hidden ? document.getElementById('directions-title') : warnings;
+      const directions = next.getBoundingClientRect().top + panel.scrollTop - panel.getBoundingClientRect().top;
       return { planHidden: document.getElementById('plan-view').hidden, directionsAt: Math.round(directions - top), screen: panel.clientHeight };
     })())`));
     checks.resultReplacesPlanner = view.planHidden;
-    if (view.directionsAt > view.screen * 1.5) problems.push(`directions start ${view.directionsAt}px into the result, with ${view.screen}px of panel on screen`);
+    if (view.directionsAt > view.screen * 1.5) problems.push(`directions (or the warnings before them) start ${view.directionsAt}px into the result, with ${view.screen}px of panel on screen`);
   }
   // Accessibility tree: every interactive control and image needs a name; landmarks must exist.
   await send("Accessibility.enable");
