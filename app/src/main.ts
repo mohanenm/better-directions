@@ -4,10 +4,12 @@
  */
 import { AREAS, CITY, cityData, DEFAULT_AREA, nearestArea } from "./city";
 import "./style.css";
+import plannerUrl from "./worker.ts?worker&url";
 import { SHAPE_IDS, SHAPES, type ShapeId } from "./art/shapes";
 import { MODE_IDS, MODES, type ModeId } from "./modes/modes";
 import { CRAWL_MINUTES, CRAWL_THEMES, MAX_STOPS, MIN_STOPS, type CrawlTheme, type WorkoutFocus } from "./modes/options";
 import { attachCombo } from "./ui/combo";
+import { cspWorkerUrl } from "./ui/csp-worker";
 import { FAMOUS } from "./ui/famous";
 import { createMap, type RouteMap } from "./ui/map";
 import { lineKey, type PinAction } from "./ui/map";
@@ -71,7 +73,7 @@ $("#back-to-result").addEventListener("click", () => {
 
 // --- Worker ------------------------------------------------------------------------------------
 
-const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module", name: CITY.id });
+const worker = new Worker(cspWorkerUrl(plannerUrl), { type: "module", name: CITY.id });
 setStatus(`Loading the map of ${CITY.name} (a few MB the first time)…`);
 
 worker.addEventListener("message", (event: MessageEvent<FromWorker>) => {

@@ -4,9 +4,9 @@ Better Directions is a static site served from GitHub Pages: HTML, JavaScript, t
 
 ## Privacy
 
-The page makes no requests to other hosts. Scripts, styles, tiles, fonts, sprites, the graph and the places list all come from the site itself, and the browser smoke test (`npm run smoke`) fails on any request elsewhere.
+The page makes no requests to other hosts. Scripts, styles, tiles, fonts, sprites, the graph and the places list all come from the site itself, and the browser smoke test (`npm run smoke`, also run in CI) fails on any request elsewhere, from the page or from its workers.
 
-There are no cookies, no local storage and no analytics. The smoke test checks that `document.cookie`, `localStorage` and `sessionStorage` are still empty after planning a route.
+There are no cookies, no local storage and no analytics. The smoke test checks that `document.cookie`, `localStorage`, `sessionStorage`, IndexedDB and Cache Storage are still empty after planning a route.
 
 Location is read only when you tap "Start at my location" or "Nearest to me". The fix stays on the device, and it's snapped to the nearest path before it goes into a link. Shared links and images do contain the start and end points, and the page says so next to the share buttons.
 
@@ -16,11 +16,11 @@ Pages can't send custom headers, so the policy is a `<meta http-equiv>` tag, add
 
 ```
 default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:;
-font-src 'self'; connect-src 'self'; worker-src 'self'; child-src 'self'; manifest-src 'self';
+font-src 'self'; connect-src 'self'; worker-src 'self' blob:; child-src 'self'; manifest-src 'self';
 base-uri 'none'; form-action 'none'; object-src 'none'
 ```
 
-There's no `unsafe-inline`, `unsafe-eval` or wildcard, and the built HTML has no inline scripts, event handlers or style attributes. `app/test/site.test.ts` checks all of this on every build. `img-src` allows `data:` and `blob:` because MapLibre builds sprite and marker images in memory, and share images are `blob:` URLs. MapLibre's worker loads from a same-origin file. Its one `eval` path is the optional plugin loader, which the page never calls and the policy would block anyway.
+There's no `unsafe-inline`, `unsafe-eval` or wildcard, and the built HTML has no inline scripts, event handlers or style attributes. `app/test/site.test.ts` checks all of this on every build. `img-src` allows `data:` and `blob:` because MapLibre builds sprite and marker images in memory, and share images are `blob:` URLs. A worker started from one of the site's files would take its policy from that file's response headers, and Pages sends none, so it would run with no policy at all. So both workers, the planner and MapLibre's, start from a one-line `blob:` module that imports the real file (`app/src/ui/csp-worker.ts`): a `blob:` worker inherits the page's policy. That's why `worker-src` allows `blob:`; it also keeps `'self'`, because the browser checks a module worker's imports against `worker-src` too. The smoke test checks that every worker started from a `blob:` URL, and that a fetch to another host from inside each one is blocked by `connect-src`. MapLibre's one `eval` path is the optional plugin loader, which the page never calls and the policy would block anyway.
 
 A meta policy can't set `frame-ancestors`, `report-to` or `sandbox`. So other sites can frame the page, but the page has no sensitive actions to hijack. Violations aren't reported anywhere, which is consistent with collecting nothing.
 
@@ -77,6 +77,6 @@ Before a release, check that:
 - there's no `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `eval`, `new Function` or `document.write` in our code (dynamic text uses `textContent`);
 - `npm audit` is clean;
 - URL parameters are still validated (inside the city, known modes and shapes, integer seeds, names stripped of control characters and capped at 80 characters) and only ever rendered as text;
-- `npm run smoke` passes: no CSP violations, third-party requests, cookies or storage.
+- `npm run smoke` passes (CI runs it too): no CSP violations, third-party requests, workers outside the page's policy, cookies or storage.
 
 The last full review, for this release, found nothing: no secrets in files or history, no unsafe DOM calls, and `npm audit` clean. Twenty-five early commits on GitHub record the maintainer's personal email address as the author; later ones use a GitHub no-reply address. Two things haven't been done: an `axe` or Lighthouse accessibility audit (the smoke test covers names, landmarks, heading order, target sizes and focus instead), and `pip-audit` for the build-only Python packages.

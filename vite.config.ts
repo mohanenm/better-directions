@@ -15,7 +15,7 @@ export const CSP = [
   "img-src 'self' data: blob:",
   "font-src 'self'",
   "connect-src 'self'",
-  "worker-src 'self'",
+  "worker-src 'self' blob:",
   "child-src 'self'",
   "manifest-src 'self'",
   "base-uri 'none'",

@@ -1,20 +1,25 @@
 #!/usr/bin/env node
 /**
- * Browser smoke test (local only; needs a Chromium-based browser, no npm dependencies).
- * Drives the browser over the DevTools protocol: loads the preview build under the sub-path,
- * waits for a route, saves screenshots, and fails on any CSP violation, script error or
- * request to another host.
+ * Browser smoke test (needs a Chromium-based browser, no npm dependencies; CI runs it too).
+ * Drives the browser over the DevTools protocol: loads the built site under the sub-path,
+ * waits for a route, saves screenshots, and fails on any CSP violation, script error, request
+ * to another host (from the page or any of its workers), worker not started from a blob: URL,
+ * worker that could reach another host, stored data, or wait that times out.
  *
- *   npm run pages:gz &   # serves http://localhost:4174/better-directions/ like Pages: gzip, and real 404s
- *   BROWSER="/Applications/Brave Browser.app/Contents/MacOS/Brave Browser" node scripts/smoke.mjs [outdir]
+ *   npm run build && SERVE=dist node scripts/smoke.mjs [outdir]   # serves dist/ like Pages itself
+ *   npm run pages:gz & node scripts/smoke.mjs [outdir]            # or against a server already running
+ *
+ * BROWSER picks the browser; otherwise the first of Chrome, Chromium and Brave that's installed.
  */
-import { spawn } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-const BROWSER = process.env.BROWSER ?? "/Applications/Brave Browser.app/Contents/MacOS/Brave Browser";
+const BROWSER = process.env.BROWSER ?? findBrowser();
 const ORIGIN = process.env.ORIGIN ?? "http://localhost:4174";
+/** Inside a worker, a fetch to this must be blocked by the page's CSP before it's sent. */
+const PROBE = "http://127.0.0.1:9/csp-probe";
 const BASE = "/better-directions/";
 const OUT = process.argv[2] ?? mkdtempSync(join(tmpdir(), "bd-smoke-"));
 const PORT = 9333;
@@ -70,23 +75,43 @@ const CASES = [
     query: "?from=4.85190,45.77030&to=4.83200,45.75780&fromName=T%C3%AAte%20d%27Or&toName=Place%20Bellecour&mode=trail" },
 ];
 
+function findBrowser() {
+  const apps = ["Google Chrome.app/Contents/MacOS/Google Chrome", "Chromium.app/Contents/MacOS/Chromium", "Brave Browser.app/Contents/MacOS/Brave Browser"];
+  for (const app of apps) if (existsSync(`/Applications/${app}`)) return `/Applications/${app}`;
+  for (const name of ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "brave-browser"]) {
+    try { return execFileSync("which", [name], { encoding: "utf8" }).trim(); } catch { /* not installed */ }
+  }
+  throw new Error("no Chromium-based browser found: set BROWSER");
+}
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const server = process.env.SERVE ? spawn(process.execPath, [join(import.meta.dirname, "serve-gz.mjs"), process.env.SERVE], { stdio: "inherit" }) : null;
 const profile = mkdtempSync(join(tmpdir(), "bd-profile-"));
 const browser = spawn(BROWSER, [
   "--headless=new", "--no-first-run", `--user-data-dir=${profile}`, `--remote-debugging-port=${PORT}`,
-  "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--hide-scrollbars", "about:blank",
+  "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--hide-scrollbars",
+  // GitHub's Ubuntu runners don't allow the user namespaces Chrome's sandbox needs.
+  ...(process.env.CI ? ["--no-sandbox"] : []),
+  "about:blank",
 ], { stdio: "ignore" });
 
 let failures = 0;
 try {
+  for (let i = 0; i < 50; i++) {
+    try { if ((await fetch(`${ORIGIN}${BASE}`)).ok) break; } catch { /* not up yet */ }
+    await sleep(200);
+  }
   let version;
   for (let i = 0; i < 50 && !version; i++) {
     try { version = await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json(); } catch { await sleep(200); }
   }
   if (!version) throw new Error("browser didn't start");
-  for (const c of CASES) failures += await runCase(c);
+  for (const c of CASES) {
+    try { failures += await runCase(c); } catch (e) { console.log(`${c.name}: CRASHED | ${e.stack}`); failures++; }
+  }
 } finally {
   browser.kill();
+  server?.kill();
 }
 console.log(failures ? `FAILED (${failures} problems)` : `OK. Screenshots in ${OUT}`);
 process.exit(failures ? 1 : 0);
@@ -98,21 +123,47 @@ async function runCase(c) {
   let id = 0;
   const pending = new Map();
   const problems = [];
+  /** The page's workers, attached as they start (paused until their sessions are set up). */
+  const workers = [];
+  let workerRequests = 0;
   ws.addEventListener("message", (ev) => {
     const msg = JSON.parse(ev.data);
     if (msg.id && pending.has(msg.id)) { pending.get(msg.id)(msg); pending.delete(msg.id); return; }
+    if (msg.method === "Target.attachedToTarget") void watchWorker(msg.params);
+    if (msg.method === "Network.requestWillBeSent" && msg.sessionId) workerRequests++;
     if (msg.method === "Runtime.exceptionThrown") problems.push(`exception: ${msg.params.exceptionDetails.exception?.description ?? msg.params.exceptionDetails.text}`);
+    if (msg.method === "Log.entryAdded" && msg.params.entry.text.includes(PROBE)) return; // the CSP check below
     if (msg.method === "Log.entryAdded" && ["error"].includes(msg.params.entry.level)) problems.push(`log: ${msg.params.entry.text} ${msg.params.entry.url ?? ""}`);
     if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") problems.push(`console: ${msg.params.args.map((a) => a.value ?? a.description).join(" ")}`);
     if (msg.method === "Network.requestWillBeSent") {
       const url = new URL(msg.params.request.url);
+      if (url.href === PROBE) return; // blocked before it's sent: the CSP check below says so
       if (!["data:", "blob:"].includes(url.protocol) && url.origin !== ORIGIN) problems.push(`third-party request: ${url.href}`);
     }
   });
-  const send = (method, params = {}) => new Promise((resolve) => { const i = ++id; pending.set(i, resolve); ws.send(JSON.stringify({ id: i, method, params })); });
+  const send = (method, params = {}, sessionId = undefined) => new Promise((resolve) => {
+    const i = ++id; pending.set(i, resolve); ws.send(JSON.stringify({ id: i, method, params, ...(sessionId ? { sessionId } : {}) }));
+  });
   const evaluate = async (expr) => (await send("Runtime.evaluate", { expression: expr, returnByValue: true })).result?.result?.value;
+  const evaluateAsync = async (expr, sessionId) =>
+    (await send("Runtime.evaluate", { expression: expr, returnByValue: true, awaitPromise: true }, sessionId)).result?.result?.value;
+  /** Waits for a condition, and reports a problem if it never comes, rather than carrying on regardless. */
+  const waitFor = async (what, expr, tries = 60) => {
+    for (let i = 0; i < tries; i++) { await sleep(250); if (await evaluate(expr)) return true; }
+    problems.push(`timed out after ${tries / 4} s waiting for ${what}`);
+    return false;
+  };
+  const PICK_A_START = "document.getElementById('status').textContent.startsWith('Pick a start')";
+  async function watchWorker({ sessionId, targetInfo }) {
+    const worker = { type: targetInfo.type, url: targetInfo.url, name: targetInfo.title, sessionId, csp: null };
+    workers.push(worker);
+    await send("Runtime.enable", {}, sessionId);
+    await send("Network.enable", {}, sessionId);
+    await send("Runtime.runIfWaitingForDebugger", {}, sessionId);
+  }
 
   await send("Runtime.enable"); await send("Log.enable"); await send("Network.enable");
+  await send("Target.setAutoAttach", { autoAttach: true, waitForDebuggerOnStart: true, flatten: true });
   await send("Emulation.setDeviceMetricsOverride", { width: c.width, height: c.height, deviceScaleFactor: 1, mobile: c.mobile });
   // A known system theme, so results and the theme switch do not depend on the machine running this.
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: c.dark ? "dark" : "light" }] });
@@ -127,7 +178,7 @@ async function runCase(c) {
   };
   if (c.keyboard) {
     // Choose both places and plan using only the keyboard.
-    for (let i = 0; i < 60; i++) { await sleep(250); if ((await evaluate("document.getElementById('status').textContent")).startsWith("Pick a start")) break; }
+    await waitFor("the page to load", PICK_A_START);
     for (const [field, text] of [["from-input", "bellecour"], ["to-input", "terreaux"]]) {
       await evaluate(`document.getElementById('${field}').focus()`);
       await send("Input.insertText", { text });
@@ -140,15 +191,15 @@ async function runCase(c) {
     if (!(await evaluate("document.getElementById('to-input').value")).includes("Terreaux")) problems.push("keyboard: end not chosen");
   }
   if (c.gps) {
-    for (let i = 0; i < 60; i++) { await sleep(250); if ((await evaluate("document.getElementById('status').textContent")).startsWith("Pick a start")) break; }
+    await waitFor("the page to load", PICK_A_START);
     await evaluate("document.querySelector('[data-action=locate]').click()");
-    for (let i = 0; i < 20; i++) { await sleep(250); if (await evaluate("document.getElementById('from-input').value === 'My location'")) break; }
+    await waitFor("My location", "document.getElementById('from-input').value === 'My location'", 20);
     const seen = JSON.parse(await evaluate("JSON.stringify({ field: document.getElementById('from-input').value, link: location.search })"));
     if (seen.field !== "My location") problems.push(`my location: the start wasn't set (${JSON.stringify(seen)})`);
     if (/from=|My(\+|%20)location|4\.835|45\.764/.test(seen.link)) problems.push(`my location: the raw fix or its name is in the link (${seen.link})`);
   }
   if (c.famous) {
-    for (let i = 0; i < 60; i++) { await sleep(250); if ((await evaluate("document.getElementById('status').textContent")).startsWith("Pick a start")) break; }
+    await waitFor("the page to load", PICK_A_START);
     // Famous routes are listed in the planner from the start; pick the first.
     const listed = await evaluate("document.querySelectorAll('#famous-list button').length > 0 && document.getElementById('famous-list').getBoundingClientRect().height > 0");
     if (!listed) problems.push("famous routes aren't listed in the planner");
@@ -161,12 +212,13 @@ async function runCase(c) {
     for (let i = 0; i < 120; i++) {
       await sleep(250);
       status = (await evaluate("(document.getElementById('announcer')?.textContent || document.getElementById('status')?.textContent) ?? ''")) ?? "";
-      if (c.expectError ? await evaluate("document.getElementById('status').classList.contains('error')") : wantRoute ? READY.test(status) : status.startsWith("Pick a start")) break;
+      if (c.expectError ? await evaluate("document.getElementById('status').classList.contains('error')") : wantRoute ? READY.test(status) : /^(Pick a start|Start set)/.test(status)) return;
     }
+    problems.push(`timed out after 30 s waiting for ${c.expectError ? "an error" : wantRoute ? "a route" : "the page to load"} (status: ${status.slice(0, 80)})`);
   };
   if (c.spellPrivate) {
     // Type a word without ticking "include the word": it must not reach the URL.
-    for (let i = 0; i < 60; i++) { await sleep(250); if ((await evaluate("document.getElementById('status').textContent")) === "") break; }
+    await waitFor("the planner", "!!document.documentElement.dataset.loadTimings");
     await evaluate(`document.getElementById('spell-word').value = '${c.spellPrivate}'; document.getElementById('spell-form').requestSubmit();`);
   }
   await waitForReady();
@@ -206,8 +258,7 @@ async function runCase(c) {
       theme: document.documentElement.dataset.theme, paper: getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() })`));
     if (before !== "false" || after.pressed !== "true" || after.theme !== "dark" || after.paper !== "#121826") problems.push(`theme: switch didn't turn dark (${before} -> ${JSON.stringify(after)})`);
     await evaluate("document.getElementById('make-image').click()");
-    let ready = false;
-    for (let i = 0; i < 40 && !ready; i++) { await sleep(250); ready = await evaluate("!document.getElementById('share-image').hidden && document.getElementById('share-preview').naturalWidth > 0"); }
+    const ready = await waitFor("the share image", "!document.getElementById('share-image').hidden && document.getElementById('share-preview').naturalWidth > 0", 40);
     const seen = JSON.parse(await evaluate(`JSON.stringify((() => {
       const img = document.getElementById('share-preview');
       const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
@@ -280,8 +331,7 @@ async function runCase(c) {
     await evaluate("document.getElementById('share-open').click()");
     if (!(await evaluate("document.getElementById('share-dialog').open"))) problems.push("share: the Share button didn't open the share dialog");
     await evaluate("document.getElementById('make-image').click()");
-    let ready = false;
-    for (let i = 0; i < 80 && !ready; i++) { await sleep(250); ready = await evaluate("!document.getElementById('share-image').hidden && document.getElementById('share-preview').complete && document.getElementById('share-preview').naturalWidth > 0"); }
+    const ready = await waitFor("the share image", "!document.getElementById('share-image').hidden && document.getElementById('share-preview').complete && document.getElementById('share-preview').naturalWidth > 0", 80);
     // A share image that never appears is a problem to report, not a reason to stop the run.
     const img = !ready ? null : await evaluate(`(() => {
       const img = document.getElementById('share-preview');
@@ -333,6 +383,8 @@ async function runCase(c) {
     cspMeta: await evaluate("!!document.querySelector('meta[http-equiv=\"Content-Security-Policy\"]')"),
     noCookies: await evaluate("document.cookie === ''"),
     noStorage: await evaluate("localStorage.length === 0 && sessionStorage.length === 0"),
+    noIndexedDb: await evaluateAsync("indexedDB.databases().then((d) => d.length === 0)"),
+    noCacheStorage: await evaluateAsync("caches.keys().then((k) => k.length === 0)"),
     aboutOutOfPanel: await evaluate("!document.getElementById('panel').contains(document.getElementById('about-dialog')) && !!document.getElementById('about-open')"),
   };
   if (wantRoute) {
@@ -415,8 +467,24 @@ async function runCase(c) {
     }
     if (stops < 10) problems.push(`a11y: only ${stops} tab stops`);
   }
+  // Workers: the planner and MapLibre's. Each must start from a blob: URL, which is what puts it
+  // under the page's CSP, and the CSP must stop it reaching another host.
+  const area = /[?&]area=([\w-]+)/.exec(c.query)?.[1] ?? "lyon";
+  if (!workers.some((w) => w.name === area)) {
+    problems.push(`workers: no planner worker (${JSON.stringify(workers.map((w) => w.name))})`);
+  }
+  if (workers.length < 2) problems.push(`workers: only ${workers.length} started`);
+  for (const w of workers) {
+    if (w.type !== "worker" || !w.url.startsWith(`blob:${ORIGIN}/`)) problems.push(`workers: ${w.name} started from ${w.url} (${w.type})`);
+    w.csp = await evaluateAsync(`new Promise((resolve) => {
+      self.addEventListener('securitypolicyviolation', (e) => resolve('blocked by ' + e.effectiveDirective), { once: true });
+      fetch(${JSON.stringify(PROBE)}).catch(() => {});
+      setTimeout(() => resolve('not blocked'), 3000);
+    })`, w.sessionId);
+    if (w.csp !== "blocked by connect-src") problems.push(`workers: ${w.name} reaching another host was ${w.csp}`);
+  }
   for (const [k, ok] of Object.entries(checks)) if (!ok) problems.push(`check failed: ${k}`);
-  console.log(`${c.name}: ${problems.length ? "PROBLEMS" : "ok"} | ${status.slice(0, 140)}`);
+  console.log(`${c.name}: ${problems.length ? "PROBLEMS" : "ok"} | ${workers.length} workers, ${workerRequests} worker requests | ${status.slice(0, 120)}`);
   for (const p of problems) console.log(`  - ${p}`);
   ws.close();
   await fetch(`http://127.0.0.1:${PORT}/json/close/${target.id}`);

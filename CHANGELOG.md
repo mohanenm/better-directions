@@ -30,9 +30,11 @@
 - Passages and corridors through buildings that aren't public-facing (flats, offices, university buildings, hospitals) are no longer routed through unless they're tagged public, have a street name, or are confirmed against the city's list. In Lyon this removes the Université Lyon 1 campus corridors and about 150 private-looking passages.
 - Claims checked against the code: the sample routes are regenerated, the per-mode examples re-measured, the site size and the `pmtiles` checksum described as they are, and the package versions match the last release.
 - Documentation rewritten as project documentation; working notes no longer live in the repository.
+- The browser smoke test runs in CI with the runner's Chrome. It also watches the workers' requests, checks IndexedDB and Cache Storage are empty, and reports any wait that times out instead of carrying on.
 
 ### Fixed
 
+- The page's workers now run under its Content-Security-Policy. Started from the site's files, they took their policy from those files' headers, and Pages sends none; they now start from `blob:` URLs, which inherit the page's. Nothing in them reached another host, but nothing stopped it either.
 - DC, Arlington and Silver Spring now include the paths on the other side of the state lines inside their boxes. Each was built from one state's extract, so most of DC was unroutable from the Arlington area ("too far from any walkable path") despite showing on the map. When a point can't be placed, the message now says whether it's outside the area and names an area that covers it.
 - The map sometimes kept showing the previous route after a new one was planned.
 - Errors appeared below all the panel's sections, out of sight; they now show near the top, and the old route is cleared.
