@@ -113,6 +113,7 @@ npm run check          # typecheck, lint and all tests, including the safety pro
 npm run pages:gz &     # build and serve at http://localhost:4174/better-directions/, like Pages (gzip, real 404s)
 npm run smoke          # browser checks against it (needs a local Chromium-based browser)
 npm run perf           # low-end phone emulation against it
+npm run determinism    # same answers in Safari, Chromium and Node (opens a Safari tab on a Mac)
 npm run samples        # sample routes per mode, written to docs/SAMPLE_ROUTES.md
 ```
 

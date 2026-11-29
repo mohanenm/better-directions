@@ -21,6 +21,7 @@
     "preview": "vite preview",
     "smoke": "node scripts/smoke.mjs",
     "perf": "node scripts/perf.mjs",
+    "determinism": "node scripts/determinism.mjs",
     "notices": "node scripts/notices.mjs",
     "tiles": "node scripts/tile-graph.mjs",
     "pages:local": "npm run build && vite preview",

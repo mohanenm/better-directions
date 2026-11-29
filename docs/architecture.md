@@ -57,6 +57,8 @@ The router is A* over directed edges, so turn-aware modes and plain ones share o
 
 Walking time uses Tobler's hiking function on each edge's grade, plus a fixed time per step on stairs. The planner prunes partial routes that can't finish under the detour cap. If the best fun route is still over the cap, it blends walking time back into the cost in steps, and as a last resort returns the normal route.
 
+Routes are deterministic: the heap breaks ties on state id, seeded modes use their own small generator, and costs are pure functions of their inputs. A shared link has to show the same walk on the friend's phone, though, and `Math.sin`, `atan2`, `exp` and the like may differ in the last bit between JavaScript engines, which could flip a tie. `npm run determinism` checks this. It bundles the planner once and answers about 390 requests in Node (V8), Safari (JavaScriptCore) and any Chromium browser installed: every mode between two pairs of public places in each area, seeds, stops, no time limit, every famous route, shapes, workouts, crawls and a spelled word. Every answer must match Node's character for character. Last run (November 2026, Safari 27.0.1 on macOS): all 388 identical, 6.6 MB of answers, 20 of them errors such as a shape that doesn't fit, which are compared too. It needs Safari on a Mac, so it isn't part of CI; Firefox isn't covered.
+
 ## Modes
 
 Every mode is a cost profile: a multiplier on walking time per edge. Cheap edges are the ones the mode likes.
