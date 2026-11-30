@@ -18,6 +18,7 @@
 
 ### Changed
 
+- A crawl's summary says how long the walk after the last stop is, back to the start or on to the end ("Walk back from the last stop: 12 min"). That walk has no limit of its own beyond the crawl's length.
 - The README's Safety section is now three lines. Every rule, tag by tag, is in [docs/SAFETY.md](docs/SAFETY.md), and the test oracle is written from that page.
 - Stricter safety: no paths on military land; inside private or no-access grounds only explicitly public paths; no walking down busy roads whose sidewalks are mapped separately or that have none. Cemeteries are flagged as places that may close.
 - Stricter still, after an independent review: `access` and `foot` are allow-lists, so `permit`, `military`, `emergency`, `delivery` and unknown values are left out (`permit` had opened the NIH campus in Bethesda and airport terminal roads). Prisons, construction sites, power plants and substations, and permit-only areas are closed ground, like private grounds. Driveways and `motorroad=yes` roads are out, and so are busy roads with no sidewalk on either side however it's tagged. Covered walkways through buildings need the same evidence of being public as passages, and a way's `layer` tag no longer hides the building it runs through. Tag values are compared trimmed and lower-cased, with lists split and the strictest value winning. Sites that are closed but not tagged so can be listed per city (`closed_areas`); the NIH campus is the first.

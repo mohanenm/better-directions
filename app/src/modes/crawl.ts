@@ -263,7 +263,7 @@ export function planCrawl(router: Router, fi: FeatureIndex, opts: CrawlOptions):
     longestLegM,
     notes,
     stopNotes,
-    summary: `${n} ${noun[n === 1 ? 0 : 1]}, ${(route.lengthM / 1000).toFixed(1)} km, ${Math.max(1, Math.round(route.timeS / 60))} min of walking. Longest walk between stops: ${Math.round(longestLegM / 10) * 10} m.`,
+    summary: `${n} ${noun[n === 1 ? 0 : 1]}, ${(route.lengthM / 1000).toFixed(1)} km, ${Math.max(1, Math.round(route.timeS / 60))} min of walking. Longest walk between stops: ${Math.round(longestLegM / 10) * 10} m.${lastLegText(legSeconds.at(-1) ?? 0, opts.end === null)}`,
     name: crawlName(opts.theme, n, opts.end === null),
   };
 }
@@ -282,6 +282,16 @@ function routeLegs(router: Router, model: CostModel, points: number[], capSecond
     legs.push(leg);
   }
   return legs;
+}
+
+/**
+ * How long the walk after the last stop is, back to the start or on to the end. It has no limit of
+ * its own beyond the crawl's length, so the summary says it: the walker can see it before setting out.
+ */
+export function lastLegText(seconds: number, loop: boolean): string {
+  if (seconds < 30) return "";
+  const min = Math.max(1, Math.round(seconds / 60));
+  return loop ? ` Walk back from the last stop: ${min} min.` : ` Walk from the last stop to the end: ${min} min.`;
 }
 
 function crawlName(theme: CrawlTheme, stops: number, loop: boolean): string {
