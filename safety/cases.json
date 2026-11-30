@@ -1765,6 +1765,65 @@
       "excluded": "power_area"
     },
     {
+      "name": "path through a solar farm",
+      "way": {
+        "highway": "footway"
+      },
+      "area": {
+        "power": "plant",
+        "plant:source": "solar"
+      },
+      "excluded": "power_area"
+    },
+    {
+      "name": "solar panels over a car park leave it open",
+      "way": {
+        "highway": "footway"
+      },
+      "area": {
+        "power": "plant",
+        "plant:source": "solar",
+        "bd:canopy": "yes"
+      },
+      "excluded": null
+    },
+    {
+      "name": "solar panels on a roof leave the ground open",
+      "way": {
+        "highway": "service"
+      },
+      "area": {
+        "power": "plant",
+        "generator:source": "solar",
+        "location": "roof"
+      },
+      "excluded": null
+    },
+    {
+      "name": "a solar canopy's own access tags still apply",
+      "way": {
+        "highway": "service"
+      },
+      "area": {
+        "power": "plant",
+        "plant:source": "solar",
+        "bd:canopy": "yes",
+        "access": "private"
+      },
+      "excluded": "restricted_area"
+    },
+    {
+      "name": "the canopy mark means nothing for a plant that isn't solar",
+      "way": {
+        "highway": "footway"
+      },
+      "area": {
+        "power": "plant",
+        "bd:canopy": "yes"
+      },
+      "excluded": "power_area"
+    },
+    {
       "name": "road inside an access=permit area",
       "way": {
         "highway": "service"

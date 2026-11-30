@@ -77,3 +77,43 @@ def test_dc_area_configs_merge_the_neighbouring_states() -> None:
             "virginia-latest.osm.pbf",
             "maryland-latest.osm.pbf",
         }, area
+
+
+def test_crop_keeps_every_relation_for_ground_the_public_cant_enter(tmp_path: Path) -> None:
+    """Military land, non-public access and power sites are often mapped as relations carrying
+    only that key, or as type=boundary. The crop must keep them, or the build would route
+    through them. Each area here straddles the box's east edge."""
+    from dataclasses import replace
+
+    from osmfixture import base_town, town_city
+
+    from bdgraph.fetch import crop
+
+    b = base_town()
+    city = town_city()
+
+    def straddling(**tags: str) -> int:
+        outer = b.ring([(700, 0), (900, 0), (900, 100), (700, 100)])
+        rid = b._id("r")
+        b.relations[rid] = ([("way", outer, "outer")], tags)
+        return rid
+
+    kept = {
+        "military only": straddling(type="multipolygon", military="base"),
+        "military boundary": straddling(type="boundary", boundary="military", military="airfield"),
+        "private grounds": straddling(type="multipolygon", access="private"),
+        "substation": straddling(type="multipolygon", power="substation"),
+        "listed closed site": straddling(type="multipolygon", name="Campus"),
+        "park": straddling(type="multipolygon", leisure="park"),
+    }
+    dropped = {
+        "town boundary": straddling(type="boundary", boundary="administrative", admin_level="8"),
+        "public access only": straddling(type="multipolygon", access="yes"),
+        "parks boundary": straddling(type="boundary", boundary="protected_area", leisure="park"),
+    }
+    city = replace(city, closed_areas=frozenset({("r", kept["listed closed site"])}))
+    out = tmp_path / "cropped.osm.pbf"
+    crop(b.write(tmp_path / "region.osm"), out, city)
+    got = {obj.id for obj in osmium.FileProcessor(str(out)) if obj.is_relation()}
+    assert {name for name, rid in kept.items() if rid not in got} == set()
+    assert {name for name, rid in dropped.items() if rid in got} == set()

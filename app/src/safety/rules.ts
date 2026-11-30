@@ -171,7 +171,8 @@ export function passageExclusion(
 }
 
 // Ground the public can't enter: military land never; prisons, construction sites, power plants
-// and substations, and areas whose access isn't open to the public only on explicitly public ways.
+// and substations (but not solar panels on a roof or over a car park), and areas whose access
+// isn't open to the public only on explicitly public ways.
 // School grounds and golf courses stay walkable, deliberately. The build applies this
 // geometrically; the shared cases keep it in step.
 const WAY_PUBLIC_ACCESS = new Set(["yes", "permissive"]);
@@ -179,6 +180,15 @@ const WAY_PUBLIC_FOOT = new Set(["yes", "designated", "permissive"]);
 const POWER_SITES = new Set(["plant", "substation"]);
 /** Set by the build on areas a city config lists as closed (see pipeline/bdgraph/city.py); never in OSM. */
 export const CLOSED_SITE = "bd:closed";
+/** Set by the build on a solar plant's outline over a mapped car park or under an open-sided roof; never in OSM. */
+export const CANOPY = "bd:canopy";
+const ROOF_LOCATIONS = new Set(["roof", "rooftop"]);
+
+/** Solar panels on a roof or over a car park: a canopy, not fenced ground (access tags still apply). */
+export function isSolarCanopy(tags: Tags): boolean {
+  const solar = tags["plant:source"] === "solar" || tags["generator:source"] === "solar";
+  return solar && (has(ROOF_LOCATIONS, tags["location"]) || tags[CANOPY] === "yes");
+}
 
 export const isMilitaryArea = (tags: Tags): boolean =>
   tags["landuse"] === "military" || (tags["military"] !== undefined && tags["military"] !== "no");
@@ -189,7 +199,7 @@ export function restrictedKind(tags: Tags): string | null {
   if (tags[CLOSED_SITE] === "yes") return "closed_site";
   if (tags["amenity"] === "prison") return "prison_area";
   if (tags["landuse"] === "construction") return "construction_area";
-  if (has(POWER_SITES, tags["power"])) return "power_area";
+  if (has(POWER_SITES, tags["power"]) && !isSolarCanopy(tags)) return "power_area";
   if (tagValues(tags, "access").some((v) => !ACCESS_OK.has(v))) return "restricted_area";
   return null;
 }

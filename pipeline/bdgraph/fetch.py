@@ -18,20 +18,36 @@ import argparse
 import datetime as dt
 import hashlib
 import json
+import re
 import sys
 import urllib.request
 from pathlib import Path
 
 import osmium
 
+from bdgraph import safety
 from bdgraph.city import City, extract_urls, load_city
 
 USER_AGENT = "better-directions-build/0.1 (offline graph build)"
 CHUNK = 1 << 20
 
 # Relations we need for the build (park and building areas, pedestrian areas).
-# Everything else (boundaries, routes) is dropped so the crop stays small.
+# Everything else (boundaries, routes) is dropped so the crop stays small...
 AREA_RELATION_KEYS = ("building", "leisure", "landuse", "amenity", "shop", "highway", "railway")
+# ...except ground the public can't enter, which is kept whatever its tags or type: military land
+# (often only military=*, sometimes type=boundary), areas whose access isn't public, power sites,
+# and the closed sites a city lists. Dropping one would let the build route through it.
+AREA_RELATION_TYPES = ("multipolygon", "boundary")
+
+
+def keeps_relation(tags: safety.Tags, rel_id: int, city: City) -> bool:
+    """Whether the crop keeps an area relation (if one of its ways is kept)."""
+    kind = tags.get("type")
+    if kind not in AREA_RELATION_TYPES:
+        return False
+    if ("r", rel_id) in city.closed_areas or safety.is_restricted_area(tags):
+        return True
+    return kind == "multipolygon" and any(k in tags for k in AREA_RELATION_KEYS)
 
 
 def _open(url: str):
@@ -109,10 +125,7 @@ def crop(region: Path, out: Path, city: City) -> dict[str, int]:
                     kept_ways.add(obj.id)
                     counts["ways"] += 1
             elif obj.is_relation():
-                tags = obj.tags
-                if tags.get("type") != "multipolygon":
-                    continue
-                if not any(k in tags for k in AREA_RELATION_KEYS):
+                if not keeps_relation({t.k: t.v for t in obj.tags}, obj.id, city):
                     continue
                 if any(m.type == "w" and m.ref in kept_ways for m in obj.members):
                     writer.add(obj)
@@ -175,6 +188,7 @@ def write_source(
     regions: list[Path],
     cropped: Path,
     counts: dict[str, int],
+    downloaded: str | None = None,
 ) -> None:
     # Merged extracts are only as current as the oldest of them.
     replication = min(_replication(r) for r in regions)
@@ -212,7 +226,7 @@ def write_source(
 | Requested URL{plural_req} | {", ".join(extract_urls(city))} |
 | Dated file{plural_files} | {", ".join(dated_urls)} |
 | OSM data as of | {replication}{oldest_note} |
-| Downloaded | {dt.date.today().isoformat()} |
+| Downloaded | {downloaded or dt.date.today().isoformat()} |
 | Region file md5 | {md5s} |
 | Crop bbox (W,S,E,N) | {b.west}, {b.south}, {b.east}, {b.north} |
 | Cropped file sha256 | `{cropped_sha256}` |
@@ -268,13 +282,21 @@ def main(argv: list[str] | None = None) -> None:
         for part in parts:
             part.unlink()
         counts = count_inside(cropped, city)
+    source_md = args.data_dir / city.id / "SOURCE.md"
+    # A crop from the files already here keeps the date they were downloaded.
+    downloaded = None
+    if args.crop_only and source_md.exists():
+        text = source_md.read_text(encoding="utf-8")
+        found = re.search(r"^\| Downloaded \| (\S+) \|$", text, re.M)
+        downloaded = found.group(1) if found else None
     write_source(
         city,
-        args.data_dir / city.id / "SOURCE.md",
+        source_md,
         dated_urls=dated_urls,
         regions=regions,
         cropped=cropped,
         counts=counts,
+        downloaded=downloaded,
     )
     print(f"Done: {counts}", file=sys.stderr)
 

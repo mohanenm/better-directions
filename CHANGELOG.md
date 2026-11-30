@@ -45,6 +45,8 @@
 
 ### Fixed
 
+- The crop of each area's extract keeps every relation for ground the public can't enter (military land, power sites, areas with no public access, the closed sites a city lists), including `type=boundary` ones. It used to keep only relations with a few other keys, so one of these could be missing from the build. None of the dropped military bases reaches an area, and 16 power sites and private areas are now kept; every graph comes out the same.
+- Solar panels on a roof, or over a mapped car park or open-sided roof, are no longer closed ground like a power plant: the paths, bus bays and car park underneath stay walkable, unless their own access tags say otherwise. Solar farms stay closed. Without this, keeping the solar canopy at Naylor Road Metro in DC would have closed the station's bus bays and car park.
 - The page works around the notch on a phone held sideways: the header, planner, map buttons and credits keep clear of it.
 - If the route planner can't start, the page says so instead of showing "Loading the map…" forever. Without WebGL there's no map, but search, planning and directions still work, and the map's area says why it's empty.
 

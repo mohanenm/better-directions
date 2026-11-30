@@ -433,6 +433,36 @@ def test_paths_on_a_military_base_are_dropped(tmp_path):
     assert inside not in way_ids(g)
 
 
+def test_solar_panels_close_ground_unless_they_are_a_canopy_or_on_a_roof(tmp_path):
+    """A solar farm is fenced ground; a solar canopy over a car park or a bus loop (Naylor Road
+    Metro in DC) or panels on a roof aren't. The canopy is mapped as a power plant on its own
+    outline, and the car park or roof separately; the paths underneath stay walkable unless
+    their own tags say otherwise."""
+    solar = {"power": "plant", "plant:source": "solar"}
+    box = [(110, 10), (190, 10), (190, 90), (110, 90)]
+
+    def town(lot: bool, private: bool = False, **extra: str):
+        b = base_town()
+        if lot:
+            b.ring([(105, 5), (195, 5), (195, 95), (105, 95)], amenity="parking")
+        b.ring(box, {**solar, **extra, **({"access": "private"} if private else {})})
+        return b, b.way(["C1", "C2"], highway="footway")
+
+    b, path = town(lot=False)
+    graph, g = build(b, tmp_path)
+    assert graph.dropped["power_area"] >= 1
+    assert path not in way_ids(g)
+    b, path = town(lot=True)
+    assert path in way_ids(build(b, tmp_path)[1])
+    b, path = town(lot=False, location="roof")
+    assert path in way_ids(build(b, tmp_path)[1])
+    b, path = town(lot=True, private=True)  # access tags still apply under a canopy
+    assert path not in way_ids(build(b, tmp_path)[1])
+    b, path = town(lot=False)  # the canopy over Naylor Road's bus loop: a mapped roof, no car park
+    b.ring([(105, 5), (195, 5), (195, 95), (105, 95)], building="roof", layer="1")
+    assert path in way_ids(build(b, tmp_path)[1])
+
+
 def test_private_grounds_keep_only_public_paths(tmp_path):
     b = base_town()
     b.ring([(110, 10), (190, 10), (190, 90), (110, 90)], leisure="garden", access="private")
