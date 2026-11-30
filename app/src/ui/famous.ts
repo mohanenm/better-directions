@@ -35,7 +35,7 @@ export type FamousRoute = FamousPlan | FamousCrawl | FamousWorkout;
 const LYON: readonly FamousRoute[] = [
   {
     kind: "plan",
-    title: "Fourvière by Stairs",
+    title: "Fourvière by stairs",
     pitch: "Cathedral to basilica by the staircases. Several hundred steps, nearly all up.",
     mode: "stairs", seed: 1,
     from: [4.8274, 45.7606], fromName: "Cathédrale Saint-Jean",
@@ -51,7 +51,7 @@ const LYON: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "The Pentes, Upwards",
+    title: "The Pentes, upwards",
     pitch: "The same hill, by its staircases.",
     mode: "stairs", seed: 1,
     from: [4.8336, 45.7675], fromName: "Place des Terreaux",
@@ -59,7 +59,7 @@ const LYON: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "Park to Park",
+    title: "Park to park",
     pitch: "From the Tête d'Or to Bellecour without leaving the greenery for long.",
     mode: "parks", seed: 1,
     from: [4.8519, 45.7703], fromName: "Parc de la Tête d'Or",
@@ -67,7 +67,7 @@ const LYON: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "The Croissant Route",
+    title: "The croissant route",
     pitch: "Bellecour to the Terreaux past as many bakeries as fit.",
     mode: "snacks", seed: 1,
     from: [4.832, 45.7578], fromName: "Place Bellecour",
@@ -75,7 +75,7 @@ const LYON: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "Jean Macé, Unpaved",
+    title: "Jean Macé, unpaved",
     pitch: "Jean Macé to Bellecour on as little pavement as Lyon allows.",
     mode: "trail", seed: 1,
     from: [4.8424, 45.7457], fromName: "Place Jean Macé",
@@ -91,7 +91,7 @@ const LYON: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "Seed 42",
+    title: "Variation 42",
     pitch: "Part-Dieu to Vieux Lyon, routed by the number 42.",
     mode: "chaos", seed: 42,
     from: [4.8593, 45.7606], fromName: "Gare Part-Dieu",
@@ -99,7 +99,7 @@ const LYON: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "Terreaux, Eventually",
+    title: "Terreaux, eventually",
     pitch: "Bellecour to the Terreaux the most annoying reasonable way. No extra busy roads.",
     mode: "inconvenient", seed: 1,
     from: [4.832, 45.7578], fromName: "Place Bellecour",
@@ -107,14 +107,14 @@ const LYON: readonly FamousRoute[] = [
   },
   {
     kind: "crawl",
-    title: "Croix-Rousse Art Loop",
+    title: "Croix-Rousse art loop",
     pitch: "Murals, sculptures and pavement mosaics around the Croix-Rousse, back where you started.",
     theme: "art", count: 6, minutes: 45,
     from: [4.8317, 45.7745], fromName: "Place de la Croix-Rousse",
   },
   {
     kind: "workout",
-    title: "Fourvière Stair Loop",
+    title: "Fourvière stair loop",
     pitch: "Half an hour of the Vieux Lyon staircases, starting and ending at the cathedral.",
     focus: "stairs", minutes: 30,
     from: [4.8274, 45.7606], fromName: "Cathédrale Saint-Jean",
@@ -124,7 +124,7 @@ const LYON: readonly FamousRoute[] = [
 const DC: readonly FamousRoute[] = [
   {
     kind: "plan",
-    title: "The Exorcist Steps, Upwards",
+    title: "The Exorcist Steps, upwards",
     pitch: "From the Georgetown waterfront up to Dumbarton Oaks by every staircase going, including the famous one.",
     mode: "stairs", seed: 1,
     from: [-77.0625, 38.9025], fromName: "Georgetown Waterfront Park",
@@ -132,7 +132,7 @@ const DC: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "Memorials, the Green Way",
+    title: "Memorials, the green way",
     pitch: "Lincoln Memorial to the Capitol through as many parks and gardens as fit.",
     mode: "parks", seed: 1,
     from: [-77.0502, 38.8893], fromName: "Lincoln Memorial",
@@ -140,7 +140,7 @@ const DC: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "Circle to Circle, Leftwards",
+    title: "Circle to circle, leftwards",
     pitch: "Dupont Circle to Logan Circle without turning right.",
     mode: "no-right", seed: 1,
     from: [-77.0434, 38.9096], fromName: "Dupont Circle",
@@ -148,14 +148,14 @@ const DC: readonly FamousRoute[] = [
   },
   {
     kind: "crawl",
-    title: "U Street Murals",
+    title: "U Street murals",
     pitch: "Murals around U Street and Shaw, looping back to the Metro.",
     theme: "art", count: 6, minutes: 45,
     from: [-77.0285, 38.917], fromName: "U Street station",
   },
   {
     kind: "plan",
-    title: "Union Station, Eventually",
+    title: "Union Station, eventually",
     pitch: "Eastern Market to Union Station the most annoying reasonable way. No extra busy roads.",
     mode: "inconvenient", seed: 1,
     from: [-76.9963, 38.8865], fromName: "Eastern Market",
@@ -166,7 +166,7 @@ const DC: readonly FamousRoute[] = [
 const ARLINGTON: readonly FamousRoute[] = [
   {
     kind: "plan",
-    title: "Rosslyn to Clarendon, Green Way",
+    title: "Rosslyn to Clarendon, green way",
     pitch: "Along the Orange Line corridor through as many parks as fit.",
     mode: "parks", seed: 1,
     from: [-77.0712, 38.8966], fromName: "Rosslyn",
@@ -174,7 +174,7 @@ const ARLINGTON: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "King Street Snacks",
+    title: "King Street snacks",
     pitch: "Old Town Alexandria from the Metro to the waterfront, past the bakeries and cafés.",
     mode: "snacks", seed: 1,
     from: [-77.0596, 38.8063], fromName: "King Street–Old Town station",
@@ -185,7 +185,7 @@ const ARLINGTON: readonly FamousRoute[] = [
 const BALTIMORE: readonly FamousRoute[] = [
   {
     kind: "plan",
-    title: "Federal Hill, the Steep Way",
+    title: "Federal Hill, the steep way",
     pitch: "From the Inner Harbor up Federal Hill by its staircases.",
     mode: "stairs", seed: 1,
     from: [-76.6105, 39.2856], fromName: "Inner Harbor",
@@ -193,7 +193,7 @@ const BALTIMORE: readonly FamousRoute[] = [
   },
   {
     kind: "crawl",
-    title: "Fells Point Pubs",
+    title: "Fells Point pubs",
     pitch: "A short evening loop through the pubs of Fells Point.",
     theme: "pub", count: 4, minutes: 30,
     from: [-76.5933, 39.2823], fromName: "Fells Point",
@@ -221,7 +221,7 @@ const RICHMOND: readonly FamousRoute[] = [
 const SILVER_SPRING: readonly FamousRoute[] = [
   {
     kind: "crawl",
-    title: "Downtown Silver Spring Art",
+    title: "Downtown Silver Spring art",
     pitch: "Public art around downtown Silver Spring, back to the Metro.",
     theme: "art", count: 5, minutes: 45,
     from: [-77.0311, 38.9939], fromName: "Silver Spring station",
@@ -247,7 +247,7 @@ const CHICAGO: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "Grant Park to the Museums",
+    title: "Grant Park to the museums",
     pitch: "Cloud Gate to the Field Museum through as many parks as fit.",
     mode: "parks", seed: 1,
     from: [-87.6233, 41.8827], fromName: "Cloud Gate",
@@ -255,7 +255,7 @@ const CHICAGO: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "Rogers Park Beaches",
+    title: "Rogers Park beaches",
     pitch: "Loyola to Howard by the string of little lakefront parks and beaches.",
     mode: "parks", seed: 1,
     from: [-87.6612, 42.0010], fromName: "Loyola station",
@@ -263,7 +263,7 @@ const CHICAGO: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "Andersonville Sweets",
+    title: "Andersonville sweets",
     pitch: "Berwyn station to Clark and Bryn Mawr, past Andersonville's cafés.",
     mode: "snacks", seed: 1,
     from: [-87.6588, 41.9779], fromName: "Berwyn station",
@@ -271,28 +271,28 @@ const CHICAGO: readonly FamousRoute[] = [
   },
   {
     kind: "workout",
-    title: "Riverwalk Stair Laps",
+    title: "Riverwalk stair laps",
     pitch: "A short loop up and down the staircases between Wacker Drive and the Riverwalk.",
     focus: "stairs", minutes: 30,
     from: [-87.6278, 41.8873], fromName: "Riverwalk at State Street",
   },
   {
     kind: "crawl",
-    title: "Loop Public Art",
+    title: "Loop public art",
     pitch: "Picasso, Chagall, Calder and friends: a loop through the Loop's public art from Daley Plaza.",
     theme: "art", count: 6, minutes: 45,
     from: [-87.6301, 41.8840], fromName: "Daley Plaza",
   },
   {
     kind: "crawl",
-    title: "Andersonville Pubs",
+    title: "Andersonville pubs",
     pitch: "A short evening loop through Andersonville's pubs and bars.",
     theme: "pub", count: 4, minutes: 30,
     from: [-87.6683, 41.9760], fromName: "Clark and Foster",
   },
   {
     kind: "crawl",
-    title: "Ravenswood Breweries and Bars",
+    title: "Ravenswood breweries and bars",
     pitch: "From the Damen Brown Line stop through Ravenswood's taprooms and bars.",
     theme: "pub", count: 4, minutes: 45,
     from: [-87.6785, 41.9662], fromName: "Damen station (Brown Line)",
@@ -302,7 +302,7 @@ const CHICAGO: readonly FamousRoute[] = [
 const COPENHAGEN: readonly FamousRoute[] = [
   {
     kind: "plan",
-    title: "City Hall to Østerport, by Parks",
+    title: "City Hall to Østerport, by parks",
     pitch: "Rådhuspladsen to Østerport through Ørstedsparken, the Botanical Garden and the King's Garden.",
     mode: "parks", seed: 1,
     from: [12.5683, 55.6761], fromName: "Rådhuspladsen",
@@ -310,7 +310,7 @@ const COPENHAGEN: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "Through the Courtyards",
+    title: "Through the courtyards",
     pitch: "Kongens Nytorv to Nørreport through the old town's passages and courtyards.",
     mode: "buildings", seed: 1,
     from: [12.5855, 55.6803], fromName: "Kongens Nytorv",
@@ -326,7 +326,7 @@ const COPENHAGEN: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "Nørrebro Pastries",
+    title: "Nørrebro pastries",
     pitch: "Torvehallerne to Jægersborggade, past as many bakeries as fit.",
     mode: "snacks", seed: 1,
     from: [12.5697, 55.6836], fromName: "Torvehallerne",
@@ -334,21 +334,21 @@ const COPENHAGEN: readonly FamousRoute[] = [
   },
   {
     kind: "crawl",
-    title: "Old Town Art",
+    title: "Old Town art",
     pitch: "Sculptures and galleries around the old town, back to Kongens Nytorv.",
     theme: "art", count: 6, minutes: 45,
     from: [12.5855, 55.6803], fromName: "Kongens Nytorv",
   },
   {
     kind: "crawl",
-    title: "Kødbyen and Vesterbro Bars",
+    title: "Kødbyen and Vesterbro bars",
     pitch: "A short evening loop from the Meatpacking District through Vesterbro's bars.",
     theme: "pub", count: 4, minutes: 30,
     from: [12.5605, 55.6691], fromName: "Kødbyen",
   },
   {
     kind: "crawl",
-    title: "Nørrebro Wine",
+    title: "Nørrebro wine",
     pitch: "Wine bars and shops around Jægersborggade and the lakes.",
     theme: "wine", count: 3, minutes: 45,
     from: [12.5463, 55.6935], fromName: "Jægersborggade",
@@ -358,7 +358,7 @@ const COPENHAGEN: readonly FamousRoute[] = [
 const MALMO: readonly FamousRoute[] = [
   {
     kind: "plan",
-    title: "Castle Parks to the Sea",
+    title: "Castle parks to the sea",
     pitch: "Gustav Adolfs torg to the Ribersborg bathhouse through Kungsparken, Slottsparken and a string of smaller parks.",
     mode: "parks", seed: 1,
     from: [13.0011, 55.6022], fromName: "Gustav Adolfs torg",
@@ -366,7 +366,7 @@ const MALMO: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "Turning Torso to the Beach",
+    title: "Turning Torso to the beach",
     pitch: "Through Västra Hamnen to Ribersborg on the softest paths going.",
     mode: "trail", seed: 1,
     from: [12.9764, 55.6133], fromName: "Turning Torso",
@@ -374,7 +374,7 @@ const MALMO: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "Fika Run",
+    title: "Fika run",
     pitch: "Malmö C to Möllevångstorget, past the cafés and bakeries.",
     mode: "snacks", seed: 1,
     from: [13.0006, 55.6091], fromName: "Malmö C",
@@ -382,14 +382,14 @@ const MALMO: readonly FamousRoute[] = [
   },
   {
     kind: "crawl",
-    title: "Gamla staden Art",
+    title: "Gamla staden art",
     pitch: "Public art around the old town, back to Stortorget.",
     theme: "art", count: 5, minutes: 45,
     from: [13.0010, 55.6058], fromName: "Stortorget",
   },
   {
     kind: "crawl",
-    title: "Möllan Pubs",
+    title: "Möllan pubs",
     pitch: "A short evening loop through the pubs around Möllevångstorget.",
     theme: "pub", count: 4, minutes: 30,
     from: [13.0105, 55.5905], fromName: "Möllevångstorget",
@@ -407,7 +407,7 @@ const NEWBERG: readonly FamousRoute[] = [
   },
   {
     kind: "plan",
-    title: "George Fox by Stairs",
+    title: "George Fox by stairs",
     pitch: "Downtown up to George Fox University by the campus staircases.",
     mode: "stairs", seed: 1,
     from: [-122.9718, 45.3006], fromName: "Downtown Newberg",
@@ -415,7 +415,7 @@ const NEWBERG: readonly FamousRoute[] = [
   },
   {
     kind: "workout",
-    title: "North Newberg Hills",
+    title: "North Newberg hills",
     pitch: "A short loop up the slopes around George Fox.",
     focus: "hills", minutes: 30,
     from: [-122.9675, 45.3075], fromName: "George Fox University",
@@ -425,7 +425,7 @@ const NEWBERG: readonly FamousRoute[] = [
 const DUNDEE: readonly FamousRoute[] = [
   {
     kind: "crawl",
-    title: "Dundee Tasting Rooms",
+    title: "Dundee tasting rooms",
     pitch: "A short loop through three of the tasting rooms and wine shops in town.",
     theme: "wine", count: 3, minutes: 45,
     from: [-123.0103, 45.2779], fromName: "Downtown Dundee",

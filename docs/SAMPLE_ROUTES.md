@@ -8,78 +8,78 @@ Each row is one mode between two public places: the cost of fun, which strategy 
 
 | Mode | Cost of fun | Strategy | Plan |
 |---|---|---|---:|
-| Through buildings | **Indoors, Mostly**. Normal: 14 min. Better: 43 min, 1 staircase, 43 steps up, 9 buildings walked through, 1 mall. <br><sub>3.5 km · +29 min · 28 m up · trail 4% · turns 34L/29R · 15% doubled back · 7 may close</sub> | collect | 93 ms |
-| Trails | **Paths Less Paved**. Normal: 14 min. Better: 55 min, 3 trails. <br><sub>4.5 km · +41 min · 30 m up · trail 47% · turns 19L/21R · 10% doubled back</sub> | collect | 14 ms |
-| Stairs | **Montée des Chazeaux, and Then Some**. Normal: 14 min. Better: 35 min, 10 staircases, 289 steps up. <br><sub>2.6 km · +21 min · 79 m up · trail 3% · turns 28L/21R · 4% doubled back</sub> | collect | 31 ms |
-| Parks | **5 Parks**. Normal: 14 min. Better: 56 min, 11 staircases, 174 steps up, 1 trail, 5 parks. <br><sub>4.0 km · +42 min · 169 m up · trail 12% · turns 33L/25R · 4% doubled back · 2 may close</sub> | collect | 21 ms |
-| Snacks | **The Croissant Route**. Normal: 14 min. Better: 18 min, 4 bakeries, 2 pâtisseries, 1 chocolatier, 2 ice-cream shops, 5 cafés. <br><sub>1.5 km · +4 min · 7 m up · trail 6% · turns 14L/11R</sub> | collect | 10 ms |
-| Left turns only | **Left, Left, Left**. Normal: 14 min. Better: 26 min, 2 trails, 25 left turns, 0 right. <br><sub>2.2 km · +12 min · 10 m up · trail 25% · turns 25L/0R</sub> | cost-profile | 3 ms |
-| Most inconvenient | **The Long Way Round**. Normal: 14 min. Better: 51 min, 2 staircases, 21 steps up, 1 trail, 136 turns, 48 m up and 46 m down, could have gone straight 96 times. <br><sub>4.0 km · +37 min · 48 m up · trail 7% · turns 71L/64R</sub> | chaos-waypoints | 34 ms |
-| Random | **The Long Way, Randomly**. Normal: 14 min. Better: 44 min, 1 park. <br><sub>3.4 km · +30 min · 31 m up · trail 6% · turns 28L/26R</sub> | chaos-waypoints | 42 ms |
+| Through buildings | **Indoors, mostly**. Normal: 14 min. Better: 43 min, 1 staircase, 43 steps up, 9 buildings walked through, 1 mall. <br><sub>3.5 km · +29 min · 28 m up · trail 4% · turns 34L/29R · 15% doubled back · 7 may close</sub> | collect | 88 ms |
+| Trails | **Paths less paved**. Normal: 14 min. Better: 55 min, 3 trails. <br><sub>4.5 km · +41 min · 30 m up · trail 47% · turns 19L/21R · 10% doubled back</sub> | collect | 14 ms |
+| Stairs | **Montée des Chazeaux, and then some**. Normal: 14 min. Better: 35 min, 10 staircases, 289 steps up. <br><sub>2.6 km · +21 min · 79 m up · trail 3% · turns 28L/21R · 4% doubled back</sub> | collect | 31 ms |
+| Parks | **5 parks**. Normal: 14 min. Better: 56 min, 11 staircases, 174 steps up, 1 trail, 5 parks. <br><sub>4.0 km · +42 min · 169 m up · trail 12% · turns 33L/25R · 4% doubled back · 2 may close</sub> | collect | 21 ms |
+| Snacks | **The croissant route**. Normal: 14 min. Better: 18 min, 4 bakeries, 2 pâtisseries, 1 chocolatier, 2 ice-cream shops, 5 cafés. <br><sub>1.5 km · +4 min · 7 m up · trail 6% · turns 14L/11R</sub> | collect | 10 ms |
+| Left turns only | **Left, left, left**. Normal: 14 min. Better: 26 min, 2 trails, 25 left turns, 0 right. <br><sub>2.2 km · +12 min · 10 m up · trail 25% · turns 25L/0R</sub> | cost-profile | 4 ms |
+| Most inconvenient | **The long way round**. Normal: 14 min. Better: 51 min, 2 staircases, 21 steps up, 1 trail, 136 turns, 48 m up and 46 m down, could have gone straight 96 times. <br><sub>4.0 km · +37 min · 48 m up · trail 7% · turns 71L/64R</sub> | chaos-waypoints | 39 ms |
+| Random | **The long way, randomly**. Normal: 14 min. Better: 44 min, 1 park. <br><sub>3.4 km · +30 min · 31 m up · trail 6% · turns 28L/26R</sub> | chaos-waypoints | 47 ms |
 
 ## Gare Part-Dieu → Cathédrale Saint-Jean
 
 | Mode | Cost of fun | Strategy | Plan |
 |---|---|---|---:|
-| Through buildings | **The Traboule Route**. Normal: 35 min. Better: 58 min, 1 staircase, 37 steps up, 8 buildings walked through, 1 trail. <br><sub>4.7 km · +23 min · 29 m up · trail 4% · turns 32L/29R · 11% doubled back · 7 may close</sub> | collect | 94 ms |
-| Trails | **Some Dirt Involved**. Normal: 35 min. Better: 77 min, 1 building walked through, 1 mall, 5 trails, 1 park. <br><sub>6.3 km · +42 min · 32 m up · trail 49% · turns 37L/48R · 6% doubled back · 1 may close</sub> | collect | 67 ms |
-| Stairs | **Up and Over**. Normal: 35 min. Better: 53 min, 11 staircases, 206 steps up. <br><sub>4.0 km · +18 min · 45 m up · trail 1% · turns 34L/35R · 6% doubled back</sub> | collect | 106 ms |
-| Parks | **Park to Park**. Normal: 35 min. Better: 101 min, 5 staircases, 317 steps up, 1 station, 1 trail, 9 parks. <br><sub>7.9 km · +66 min · 165 m up · trail 7% · turns 62L/72R · 11% doubled back · 1 may close</sub> | collect | 69 ms |
-| Snacks | **Bakery to Bakery**. Normal: 35 min. Better: 40 min, 2 staircases, 4 bakeries, 2 pâtisseries, 1 chocolatier, 7 cafés. <br><sub>3.2 km · +5 min · 23 m up · trail 1% · turns 18L/19R</sub> | collect | 87 ms |
-| Left turns only | **Left, Left, Left**. Normal: 35 min. Better: 67 min, 2 staircases, 1 trail, 31 left turns, 0 right. <br><sub>5.6 km · +32 min · 42 m up · trail 10% · turns 31L/0R</sub> | cost-profile | 41 ms |
-| Most inconvenient | **The Long Way Round**. Normal: 35 min. Better: 118 min, 5 staircases, 27 steps up, 1 park, 334 turns, 76 m up and 74 m down, could have gone straight 234 times. <br><sub>9.8 km · +83 min · 76 m up · trail 1% · turns 166L/167R · 1% doubled back</sub> | chaos-waypoints | 226 ms |
-| Random | **The Long Way, Randomly**. Normal: 35 min. Better: 59 min, 1 trail. <br><sub>4.8 km · +24 min · 31 m up · trail 8% · turns 29L/30R</sub> | chaos-waypoints | 38 ms |
+| Through buildings | **The traboule route**. Normal: 35 min. Better: 58 min, 1 staircase, 37 steps up, 8 buildings walked through, 1 trail. <br><sub>4.7 km · +23 min · 29 m up · trail 4% · turns 32L/29R · 11% doubled back · 7 may close</sub> | collect | 106 ms |
+| Trails | **Some dirt involved**. Normal: 35 min. Better: 77 min, 1 building walked through, 1 mall, 5 trails, 1 park. <br><sub>6.3 km · +42 min · 32 m up · trail 49% · turns 37L/48R · 6% doubled back · 1 may close</sub> | collect | 78 ms |
+| Stairs | **Up and over**. Normal: 35 min. Better: 53 min, 11 staircases, 206 steps up. <br><sub>4.0 km · +18 min · 45 m up · trail 1% · turns 34L/35R · 6% doubled back</sub> | collect | 111 ms |
+| Parks | **Park to park**. Normal: 35 min. Better: 101 min, 5 staircases, 317 steps up, 1 station, 1 trail, 9 parks. <br><sub>7.9 km · +66 min · 165 m up · trail 7% · turns 62L/72R · 11% doubled back · 1 may close</sub> | collect | 70 ms |
+| Snacks | **Bakery to bakery**. Normal: 35 min. Better: 40 min, 2 staircases, 4 bakeries, 2 pâtisseries, 1 chocolatier, 7 cafés. <br><sub>3.2 km · +5 min · 23 m up · trail 1% · turns 18L/19R</sub> | collect | 55 ms |
+| Left turns only | **Left, left, left**. Normal: 35 min. Better: 67 min, 2 staircases, 1 trail, 31 left turns, 0 right. <br><sub>5.6 km · +32 min · 42 m up · trail 10% · turns 31L/0R</sub> | cost-profile | 29 ms |
+| Most inconvenient | **The long way round**. Normal: 35 min. Better: 118 min, 5 staircases, 27 steps up, 1 park, 334 turns, 76 m up and 74 m down, could have gone straight 234 times. <br><sub>9.8 km · +83 min · 76 m up · trail 1% · turns 166L/167R · 1% doubled back</sub> | chaos-waypoints | 199 ms |
+| Random | **The long way, randomly**. Normal: 35 min. Better: 59 min, 1 trail. <br><sub>4.8 km · +24 min · 31 m up · trail 8% · turns 29L/30R</sub> | chaos-waypoints | 35 ms |
 
 ## Place des Terreaux → Place de la Croix-Rousse
 
 | Mode | Cost of fun | Strategy | Plan |
 |---|---|---|---:|
-| Through buildings | **Through the Walls**. Normal: 16 min. Better: 29 min, 5 staircases, 193 steps up, 10 buildings walked through. <br><sub>1.9 km · +13 min · 110 m up · trail 2% · turns 19L/18R · 13% doubled back · 3 may close</sub> | collect | 25 ms |
-| Trails | **Paths Less Paved**. Normal: 16 min. Better: 62 min, 8 staircases, 660 steps up, 2 trails, 1 park. <br><sub>4.6 km · +46 min · 196 m up · trail 23% · turns 33L/34R · 1% doubled back</sub> | collect | 45 ms |
-| Stairs | **555 Steps Up**. Normal: 16 min. Better: 29 min, 9 staircases, 555 steps up, 2 buildings walked through, 1 park. <br><sub>2.0 km · +13 min · 129 m up · trail 1% · turns 22L/24R · 10% doubled back · 1 may close</sub> | collect | 26 ms |
-| Parks | **Park to Park**. Normal: 16 min. Better: 54 min, 9 staircases, 242 steps up, 8 parks. <br><sub>3.8 km · +38 min · 185 m up · trail 3% · turns 40L/48R · 10% doubled back</sub> | collect | 61 ms |
-| Snacks | **Sugar, Then Walking**. Normal: 16 min. Better: 20 min, 3 staircases, 219 steps up, 1 park, 2 bakeries, 1 pâtisserie, 4 cafés. <br><sub>1.4 km · +4 min · 89 m up · trail 1% · turns 17L/16R</sub> | collect | 14 ms |
-| Left turns only | **The Sinister Route**. Normal: 16 min. Better: 20 min, 1 staircase, 107 steps up, 1 park, 26 left turns, 0 right. <br><sub>1.4 km · +4 min · 84 m up · trail 6% · turns 26L/0R</sub> | cost-profile | 5 ms |
-| Most inconvenient | **Every Which Way**. Normal: 16 min. Better: 48 min, 3 staircases, 170 steps up, 175 turns, 104 m up and 23 m down, could have gone straight 118 times. <br><sub>3.8 km · +32 min · 104 m up · trail 0% · turns 86L/87R · 4% doubled back</sub> | chaos-waypoints | 42 ms |
-| Random | **The Long Way, Randomly**. Normal: 16 min. Better: 59 min, 7 staircases, 172 steps up, 2 parks. <br><sub>4.5 km · +43 min · 125 m up · trail 0% · turns 30L/29R</sub> | chaos-waypoints | 14 ms |
+| Through buildings | **Through the walls**. Normal: 16 min. Better: 29 min, 5 staircases, 193 steps up, 10 buildings walked through. <br><sub>1.9 km · +13 min · 110 m up · trail 2% · turns 19L/18R · 13% doubled back · 3 may close</sub> | collect | 22 ms |
+| Trails | **Paths less paved**. Normal: 16 min. Better: 62 min, 8 staircases, 660 steps up, 2 trails, 1 park. <br><sub>4.6 km · +46 min · 196 m up · trail 23% · turns 33L/34R · 1% doubled back</sub> | collect | 42 ms |
+| Stairs | **555 steps up**. Normal: 16 min. Better: 29 min, 9 staircases, 555 steps up, 2 buildings walked through, 1 park. <br><sub>2.0 km · +13 min · 129 m up · trail 1% · turns 22L/24R · 10% doubled back · 1 may close</sub> | collect | 24 ms |
+| Parks | **Park to park**. Normal: 16 min. Better: 54 min, 9 staircases, 242 steps up, 8 parks. <br><sub>3.8 km · +38 min · 185 m up · trail 3% · turns 40L/48R · 10% doubled back</sub> | collect | 57 ms |
+| Snacks | **Sugar, then walking**. Normal: 16 min. Better: 20 min, 3 staircases, 219 steps up, 1 park, 2 bakeries, 1 pâtisserie, 4 cafés. <br><sub>1.4 km · +4 min · 89 m up · trail 1% · turns 17L/16R</sub> | collect | 14 ms |
+| Left turns only | **The sinister route**. Normal: 16 min. Better: 20 min, 1 staircase, 107 steps up, 1 park, 26 left turns, 0 right. <br><sub>1.4 km · +4 min · 84 m up · trail 6% · turns 26L/0R</sub> | cost-profile | 4 ms |
+| Most inconvenient | **Every which way**. Normal: 16 min. Better: 48 min, 3 staircases, 170 steps up, 175 turns, 104 m up and 23 m down, could have gone straight 118 times. <br><sub>3.8 km · +32 min · 104 m up · trail 0% · turns 86L/87R · 4% doubled back</sub> | chaos-waypoints | 39 ms |
+| Random | **The long way, randomly**. Normal: 16 min. Better: 59 min, 7 staircases, 172 steps up, 2 parks. <br><sub>4.5 km · +43 min · 125 m up · trail 0% · turns 30L/29R</sub> | chaos-waypoints | 12 ms |
 
 ## Cathédrale Saint-Jean → Basilique de Fourvière
 
 | Mode | Cost of fun | Strategy | Plan |
 |---|---|---|---:|
-| Through buildings | **Through the Shops**. Normal: 23 min. Better: 89 min, 11 staircases, 426 steps up, 8 buildings walked through, 1 mall, 1 station, 1 trail. <br><sub>6.7 km · +66 min · 196 m up · trail 3% · turns 54L/54R · 3% doubled back · 9 may close</sub> | collect | 105 ms |
-| Trails | **Off the Pavement**. Normal: 23 min. Better: 82 min, 16 staircases, 540 steps up, 5 trails, 2 parks. <br><sub>5.9 km · +59 min · 269 m up · trail 41% · turns 44L/55R · 11% doubled back · 2 may close</sub> | collect | 33 ms |
-| Stairs | **Stairway to Somewhere**. Normal: 23 min. Better: 33 min, 10 staircases, 591 steps up, 1 park. <br><sub>2.2 km · +10 min · 185 m up · trail 11% · turns 18L/16R · 9% doubled back · 2 may close</sub> | collect | 25 ms |
-| Parks | **Park to Park**. Normal: 23 min. Better: 91 min, 14 staircases, 446 steps up, 9 parks. <br><sub>6.3 km · +68 min · 329 m up · trail 14% · turns 50L/46R · 3% doubled back · 2 may close</sub> | collect | 32 ms |
-| Snacks | **Sugar, Then Walking**. Normal: 23 min. Better: 32 min, 6 staircases, 50 steps up, 1 pâtisserie, 1 chocolatier, 2 ice-cream shops, 1 café. <br><sub>2.2 km · +9 min · 136 m up · trail 9% · turns 24L/20R · 2% doubled back · 2 may close</sub> | collect | 25 ms |
-| Left turns only | **The Sinister Route**. Normal: 23 min. Better: 30 min, 9 staircases, 302 steps up, 33 left turns, 0 right. <br><sub>2.0 km · +7 min · 141 m up · trail 4% · turns 33L/0R · 1 may close</sub> | cost-profile | 4 ms |
-| Most inconvenient | **Every Which Way**. Normal: 23 min. Better: 80 min, 15 staircases, 396 steps up, 1 park, 224 turns, 187 m up and 65 m down, could have gone straight 161 times. <br><sub>5.8 km · +57 min · 187 m up · trail 1% · turns 115L/106R · 2 may close</sub> | chaos-waypoints | 132 ms |
-| Random | **The Scenic Route. Very Scenic.**. Normal: 23 min. Better: 89 min, 6 staircases, 82 steps up, 1 trail, 1 park. <br><sub>6.6 km · +66 min · 180 m up · trail 8% · turns 41L/37R · 1 may close</sub> | chaos-waypoints | 55 ms |
+| Through buildings | **Through the shops**. Normal: 23 min. Better: 89 min, 11 staircases, 426 steps up, 8 buildings walked through, 1 mall, 1 station, 1 trail. <br><sub>6.7 km · +66 min · 196 m up · trail 3% · turns 54L/54R · 3% doubled back · 9 may close</sub> | collect | 96 ms |
+| Trails | **Off the pavement**. Normal: 23 min. Better: 82 min, 16 staircases, 540 steps up, 5 trails, 2 parks. <br><sub>5.9 km · +59 min · 269 m up · trail 41% · turns 44L/55R · 11% doubled back · 2 may close</sub> | collect | 32 ms |
+| Stairs | **Stairway to somewhere**. Normal: 23 min. Better: 33 min, 10 staircases, 591 steps up, 1 park. <br><sub>2.2 km · +10 min · 185 m up · trail 11% · turns 18L/16R · 9% doubled back · 2 may close</sub> | collect | 25 ms |
+| Parks | **Park to park**. Normal: 23 min. Better: 91 min, 14 staircases, 446 steps up, 9 parks. <br><sub>6.3 km · +68 min · 329 m up · trail 14% · turns 50L/46R · 3% doubled back · 2 may close</sub> | collect | 31 ms |
+| Snacks | **Sugar, then walking**. Normal: 23 min. Better: 32 min, 6 staircases, 50 steps up, 1 pâtisserie, 1 chocolatier, 2 ice-cream shops, 1 café. <br><sub>2.2 km · +9 min · 136 m up · trail 9% · turns 24L/20R · 2% doubled back · 2 may close</sub> | collect | 25 ms |
+| Left turns only | **The sinister route**. Normal: 23 min. Better: 30 min, 9 staircases, 302 steps up, 33 left turns, 0 right. <br><sub>2.0 km · +7 min · 141 m up · trail 4% · turns 33L/0R · 1 may close</sub> | cost-profile | 4 ms |
+| Most inconvenient | **Every which way**. Normal: 23 min. Better: 80 min, 15 staircases, 396 steps up, 1 park, 224 turns, 187 m up and 65 m down, could have gone straight 161 times. <br><sub>5.8 km · +57 min · 187 m up · trail 1% · turns 115L/106R · 2 may close</sub> | chaos-waypoints | 136 ms |
+| Random | **The scenic route. Very scenic.**. Normal: 23 min. Better: 89 min, 6 staircases, 82 steps up, 1 trail, 1 park. <br><sub>6.6 km · +66 min · 180 m up · trail 8% · turns 41L/37R · 1 may close</sub> | chaos-waypoints | 56 ms |
 
 ## Parc de la Tête d'Or (Porte des Enfants du Rhône) → Place Bellecour
 
 | Mode | Cost of fun | Strategy | Plan |
 |---|---|---|---:|
-| Through buildings | **The Passage Route**. Normal: 32 min. Better: 52 min, 10 buildings walked through. <br><sub>4.3 km · +20 min · 19 m up · trail 4% · turns 31L/33R · 4% doubled back · 8 may close</sub> | collect | 89 ms |
-| Trails | **Mostly Unpaved**. Normal: 32 min. Better: 60 min, 1 mall, 5 trails, 1 park. <br><sub>5.0 km · +28 min · 19 m up · trail 56% · turns 27L/36R · 10% doubled back</sub> | collect | 53 ms |
-| Stairs | **The Step Collector**. Normal: 32 min. Better: 41 min, 8 staircases, 147 steps up, 1 building walked through, 1 park. <br><sub>3.0 km · +9 min · 25 m up · trail 8% · turns 23L/27R · 2% doubled back · 1 may close</sub> | collect | 101 ms |
-| Parks | **Park to Park**. Normal: 32 min. Better: 89 min, 2 staircases, 29 steps up, 5 trails, 8 parks. <br><sub>7.5 km · +57 min · 34 m up · trail 29% · turns 43L/44R · 10% doubled back</sub> | collect | 63 ms |
-| Snacks | **Carbohydrate Corridor**. Normal: 32 min. Better: 34 min, 1 building walked through, 4 bakeries, 5 pâtisseries, 2 chocolatiers, 2 ice-cream shops, 7 cafés. <br><sub>2.8 km · +2 min · 14 m up · trail 3% · turns 25L/22R · 1 may close</sub> | cost-profile | 39 ms |
-| Left turns only | **No Rights Reserved**. Normal: 32 min. Better: 54 min, 3 staircases, 46 steps up, 1 trail, 1 park, 45 left turns, 0 right. <br><sub>4.3 km · +22 min · 33 m up · trail 14% · turns 45L/0R · 1% doubled back</sub> | cost-profile | 20 ms |
-| Most inconvenient | **The Long Way Round**. Normal: 32 min. Better: 96 min, 1 staircase, 2 parks, 327 turns, 41 m up and 42 m down, could have gone straight 226 times. <br><sub>8.1 km · +64 min · 41 m up · trail 3% · turns 165L/161R</sub> | chaos-waypoints | 97 ms |
+| Through buildings | **The passage route**. Normal: 32 min. Better: 52 min, 10 buildings walked through. <br><sub>4.3 km · +20 min · 19 m up · trail 4% · turns 31L/33R · 4% doubled back · 8 may close</sub> | collect | 83 ms |
+| Trails | **Mostly unpaved**. Normal: 32 min. Better: 60 min, 1 mall, 5 trails, 1 park. <br><sub>5.0 km · +28 min · 19 m up · trail 56% · turns 27L/36R · 10% doubled back</sub> | collect | 46 ms |
+| Stairs | **The step collector**. Normal: 32 min. Better: 41 min, 8 staircases, 147 steps up, 1 building walked through, 1 park. <br><sub>3.0 km · +9 min · 25 m up · trail 8% · turns 23L/27R · 2% doubled back · 1 may close</sub> | collect | 90 ms |
+| Parks | **Park to park**. Normal: 32 min. Better: 89 min, 2 staircases, 29 steps up, 5 trails, 8 parks. <br><sub>7.5 km · +57 min · 34 m up · trail 29% · turns 43L/44R · 10% doubled back</sub> | collect | 61 ms |
+| Snacks | **Carbohydrate corridor**. Normal: 32 min. Better: 34 min, 1 building walked through, 4 bakeries, 5 pâtisseries, 2 chocolatiers, 2 ice-cream shops, 7 cafés. <br><sub>2.8 km · +2 min · 14 m up · trail 3% · turns 25L/22R · 1 may close</sub> | cost-profile | 40 ms |
+| Left turns only | **No rights reserved**. Normal: 32 min. Better: 54 min, 3 staircases, 46 steps up, 1 trail, 1 park, 45 left turns, 0 right. <br><sub>4.3 km · +22 min · 33 m up · trail 14% · turns 45L/0R · 1% doubled back</sub> | cost-profile | 20 ms |
+| Most inconvenient | **The long way round**. Normal: 32 min. Better: 96 min, 1 staircase, 2 parks, 327 turns, 41 m up and 42 m down, could have gone straight 226 times. <br><sub>8.1 km · +64 min · 41 m up · trail 3% · turns 165L/161R</sub> | chaos-waypoints | 95 ms |
 | Random | **Detour #7**. Normal: 32 min. Better: 64 min. <br><sub>5.3 km · +32 min · 30 m up · trail 3% · turns 27L/31R</sub> | chaos-waypoints | 37 ms |
 
 ## Place Jean Macé → Place Bellecour
 
 | Mode | Cost of fun | Strategy | Plan |
 |---|---|---|---:|
-| Through buildings | **Indoors, Mostly**. Normal: 23 min. Better: 78 min, 7 staircases, 57 steps up, 8 buildings walked through, 1 mall, 1 station, 1 trail. <br><sub>6.4 km · +55 min · 55 m up · trail 5% · turns 54L/60R · 4% doubled back · 8 may close</sub> | collect | 60 ms |
-| Trails | **Mostly Unpaved**. Normal: 23 min. Better: 61 min, 2 staircases, 52 steps up, 5 trails, 1 park. <br><sub>5.1 km · +38 min · 29 m up · trail 53% · turns 29L/30R · 10% doubled back</sub> | collect | 30 ms |
-| Stairs | **Up and Over**. Normal: 23 min. Better: 34 min, 9 staircases, 234 steps up. <br><sub>2.6 km · +11 min · 21 m up · trail 10% · turns 22L/21R · 6% doubled back</sub> | collect | 38 ms |
-| Parks | **7 Parks**. Normal: 23 min. Better: 91 min, 11 staircases, 834 steps up, 3 trails, 7 parks. <br><sub>6.9 km · +68 min · 184 m up · trail 20% · turns 49L/50R · 1% doubled back · 2 may close</sub> | collect | 84 ms |
-| Snacks | **Bakery to Bakery**. Normal: 23 min. Better: 27 min, 1 trail, 4 bakeries, 1 pâtisserie, 4 cafés. <br><sub>2.2 km · +4 min · 14 m up · trail 10% · turns 16L/16R</sub> | collect | 24 ms |
-| Left turns only | **The Sinister Route**. Normal: 23 min. Better: 34 min, 1 trail, 39 left turns, 0 right. <br><sub>2.8 km · +11 min · 15 m up · trail 17% · turns 39L/0R · 2% doubled back</sub> | cost-profile | 8 ms |
-| Most inconvenient | **Every Which Way**. Normal: 23 min. Better: 90 min, 7 staircases, 283 turns, 74 m up and 73 m down, could have gone straight 215 times. <br><sub>7.4 km · +67 min · 74 m up · trail 1% · turns 139L/143R</sub> | chaos-waypoints | 99 ms |
-| Random | **The Long Way, Randomly**. Normal: 23 min. Better: 61 min. <br><sub>5.1 km · +38 min · 21 m up · trail 2% · turns 40L/31R</sub> | chaos-waypoints | 22 ms |
+| Through buildings | **Indoors, mostly**. Normal: 23 min. Better: 78 min, 7 staircases, 57 steps up, 8 buildings walked through, 1 mall, 1 station, 1 trail. <br><sub>6.4 km · +55 min · 55 m up · trail 5% · turns 54L/60R · 4% doubled back · 8 may close</sub> | collect | 58 ms |
+| Trails | **Mostly unpaved**. Normal: 23 min. Better: 61 min, 2 staircases, 52 steps up, 5 trails, 1 park. <br><sub>5.1 km · +38 min · 29 m up · trail 53% · turns 29L/30R · 10% doubled back</sub> | collect | 30 ms |
+| Stairs | **Up and over**. Normal: 23 min. Better: 34 min, 9 staircases, 234 steps up. <br><sub>2.6 km · +11 min · 21 m up · trail 10% · turns 22L/21R · 6% doubled back</sub> | collect | 36 ms |
+| Parks | **7 parks**. Normal: 23 min. Better: 91 min, 11 staircases, 834 steps up, 3 trails, 7 parks. <br><sub>6.9 km · +68 min · 184 m up · trail 20% · turns 49L/50R · 1% doubled back · 2 may close</sub> | collect | 80 ms |
+| Snacks | **Bakery to bakery**. Normal: 23 min. Better: 27 min, 1 trail, 4 bakeries, 1 pâtisserie, 4 cafés. <br><sub>2.2 km · +4 min · 14 m up · trail 10% · turns 16L/16R</sub> | collect | 24 ms |
+| Left turns only | **The sinister route**. Normal: 23 min. Better: 34 min, 1 trail, 39 left turns, 0 right. <br><sub>2.8 km · +11 min · 15 m up · trail 17% · turns 39L/0R · 2% doubled back</sub> | cost-profile | 7 ms |
+| Most inconvenient | **Every which way**. Normal: 23 min. Better: 90 min, 7 staircases, 283 turns, 74 m up and 73 m down, could have gone straight 215 times. <br><sub>7.4 km · +67 min · 74 m up · trail 1% · turns 139L/143R</sub> | chaos-waypoints | 99 ms |
+| Random | **The long way, randomly**. Normal: 23 min. Better: 61 min. <br><sub>5.1 km · +38 min · 21 m up · trail 2% · turns 40L/31R</sub> | chaos-waypoints | 23 ms |
 
-Planning time over all 48 plans: median 38 ms, p90 99 ms, max 226 ms.
+Planning time over all 48 plans: median 37 ms, p90 96 ms, max 199 ms.

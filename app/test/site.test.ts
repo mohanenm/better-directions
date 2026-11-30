@@ -57,6 +57,20 @@ describe.skipIf(!built)("built site", () => {
     expect(walk(join(DIST, "tiles")).filter((f) => f.endsWith(".mvt")).length).toBeGreaterThan(100);
   });
 
+  it("has a 404 page that leads back to the planner, and link previews", () => {
+    const notFound = readFileSync(join(DIST, "404.html"), "utf8");
+    expect(notFound).toContain(`href="${BASE}"`);
+    expect(notFound).toContain('http-equiv="Content-Security-Policy"');
+    expect(notFound).not.toMatch(/<script|\sstyle="/);
+    expect(existsSync(join(DIST, "404.css"))).toBe(true);
+    // Previews need absolute URLs; the image and the home-screen icon must ship.
+    const image = /<meta property="og:image" content="([^"]+)">/.exec(html)?.[1] ?? "";
+    expect(image).toBe(`https://mohanenm.github.io${BASE}social.jpg`);
+    expect(existsSync(join(DIST, "social.jpg"))).toBe(true);
+    expect(html).toContain(`<link rel="apple-touch-icon" href="${BASE}apple-touch-icon.png">`);
+    expect(existsSync(join(DIST, "apple-touch-icon.png"))).toBe(true);
+  });
+
   it(`stays under ${SIZE_BUDGET_MB} MB, with no file near GitHub's 100 MB limit`, () => {
     const files = walk(DIST);
     const total = files.reduce((s, f) => s + statSync(f).size, 0);

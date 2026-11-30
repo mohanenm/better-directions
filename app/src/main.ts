@@ -1,6 +1,6 @@
 /**
  * Page controller. Everything runs on the device: the planner in a Web Worker, place search over
- * a local list, and location only when the user taps "Start at my location" or "Nearest to me".
+ * a local list, and location only when the user taps "Start at my location" or "Use nearest area".
  */
 import { AREAS, CITY, cityData, DEFAULT_AREA, nearestArea } from "./city";
 import "./style.css";
@@ -42,10 +42,46 @@ let info: ReadyInfo | null = null;
 let requestId = 0;
 let lastCard: ShareCard | null = null;
 
+/** Progress, hints and errors that aren't about one field. Any new status clears a field's error. */
 function setStatus(text: string, error = false): void {
+  clearFieldError();
   statusEl.textContent = text;
   statusEl.classList.toggle("error", error);
 }
+
+// Errors about a field show next to it, not at the top of the panel. There's one error at a time,
+// moved to wherever it belongs, and announced as it appears.
+const fieldError = document.createElement("p");
+fieldError.className = "field-error";
+fieldError.setAttribute("role", "alert");
+fieldError.hidden = true;
+
+function showError(text: string, near: Element, where: "afterend" | "beforebegin" = "afterend", invalid: HTMLElement[] = []): void {
+  setStatus("");
+  near.insertAdjacentElement(where, fieldError);
+  fieldError.textContent = text;
+  fieldError.hidden = false;
+  for (const el of invalid) el.setAttribute("aria-invalid", "true");
+  fieldError.scrollIntoView({ block: "nearest" });
+}
+
+function clearFieldError(): void {
+  fieldError.hidden = true;
+  fieldError.textContent = "";
+  for (const el of document.querySelectorAll("[aria-invalid]")) el.removeAttribute("aria-invalid");
+}
+
+const hasError = () => statusEl.classList.contains("error") || !fieldError.hidden;
+const routeInputs = () => $("#route-inputs");
+/** Where an error about each kind of request goes: just above the button that asked for it. */
+const ERROR_SPOT: Record<ToWorker["type"], () => Element> = {
+  plan: () => $("#go"),
+  crawl: () => $("#crawl-form button[type=submit]"),
+  workout: () => $("#workout-form button[type=submit]"),
+  art: () => $("#art-form button[type=submit]"),
+  spell: () => $("#spell-form .row"),
+};
+let pendingType: ToWorker["type"] = "plan";
 
 // --- Plan and result views -------------------------------------------------------------------------
 
@@ -76,6 +112,19 @@ $("#back-to-result").addEventListener("click", () => {
 const worker = new Worker(cspWorkerUrl(plannerUrl), { type: "module", name: CITY.id });
 setStatus(`Loading the map of ${CITY.name} (a few MB the first time)…`);
 
+// The map shows straight away: its tiles don't need the walking graph, which is still loading.
+// Without WebGL there's no map, but search, planning and the directions still work.
+try {
+  routeMap = createMap($("#map"), CITY.bbox);
+} catch {
+  const mapEl = $("#map");
+  mapEl.classList.add("no-map");
+  mapEl.textContent = "The map couldn't start in this browser (it needs WebGL). You can still search for places, plan walks and follow the directions.";
+}
+
+// A planner that can't start (its script didn't load, say) would otherwise leave "Loading…" forever.
+worker.addEventListener("error", () => setStatus("The route planner couldn't start. Reload the page to try again.", true));
+
 worker.addEventListener("message", (event: MessageEvent<FromWorker>) => {
   const msg = event.data;
   if (msg.type === "ready") onReady(msg.info);
@@ -83,11 +132,12 @@ worker.addEventListener("message", (event: MessageEvent<FromWorker>) => {
   else if (msg.id !== requestId) return; // a newer request superseded this one
   else if (msg.type === "error") {
     goButton.disabled = false;
-    setStatus(msg.message, true);
-    showSuggestion(msg.suggestion);
     // The inputs changed and nothing new was planned: don't leave the old route looking current.
     hasResult = false;
     setView("plan");
+    if (msg.about === "places") showError(msg.message, routeInputs());
+    else showError(msg.message, ERROR_SPOT[pendingType](), "beforebegin");
+    showSuggestion(msg.suggestion);
     routeMap?.clearRoutes();
     routeMap?.setPins([], parkActions);
   } else if (msg.type === "art") onArt(msg.result);
@@ -116,15 +166,14 @@ function onReady(ready: ReadyInfo): void {
   const asked = new URLSearchParams(window.location.search);
   const dropped = [asked.get("from") && !state.from ? "start" : "", asked.get("to") && !state.to && !state.crawl ? "end" : ""].filter(Boolean);
   applyKind();
-  routeMap = createMap($("#map"), ready.bbox);
-  routeMap.onTap(onMapTap);
+  routeMap?.onTap(onMapTap);
   syncInputs();
   syncToolForms();
   renderStops();
   // Hill and mixed workouts need elevation data; leave Stairs selected for the next loop.
   if (noTerrain) $<HTMLInputElement>('input[name="workout-focus"][value="stairs"]').checked = true;
   const canPlan = state.from && (state.to || state.art || state.crawl || state.workout);
-  if (dropped.length) setStatus(`The ${dropped.join(" and ")} in that link ${dropped.length > 1 ? "aren't" : "isn't"} in ${CITY.name}, so ${dropped.length > 1 ? "they were" : "it was"} left out. Pick ${dropped.length > 1 ? "them" : "it"} again.`, true);
+  if (dropped.length) showError(`The ${dropped.join(" and ")} in that link ${dropped.length > 1 ? "aren't" : "isn't"} in ${CITY.name}, so ${dropped.length > 1 ? "they were" : "it was"} left out. Pick ${dropped.length > 1 ? "them" : "it"} again.`, routeInputs());
   else setStatus(canPlan ? "" : idleHint());
   if (state.spell) {
     $<HTMLInputElement>("#spell-word").value = state.spell;
@@ -150,7 +199,7 @@ areaSelect.replaceChildren(
 );
 areaSelect.value = CITY.id;
 document.title = `Better Directions: ${CITY.name}, the long way round`;
-$("#map").setAttribute("aria-label", `Map of ${CITY.name}. Choose places with the search fields, or tap the map. Arrow keys pan, plus and minus zoom.`);
+$("#map").setAttribute("aria-label", `Map of ${CITY.name}. Choose places with the search fields, or on the map. Arrow keys pan, plus and minus zoom.`);
 
 /** Areas are separate downloads, so switching loads the page afresh for the new one. */
 function switchArea(id: string): void {
@@ -162,7 +211,7 @@ areaSelect.addEventListener("change", () => switchArea(areaSelect.value));
 
 $("#nearest-area").addEventListener("click", () => {
   if (!("geolocation" in navigator)) {
-    setStatus("Your browser can't share your location.", true);
+    showError("Your browser can't share your location.", $(".area-row"));
     return;
   }
   setStatus("Finding the nearest area… (your location stays on this device)");
@@ -176,7 +225,7 @@ $("#nearest-area").addEventListener("click", () => {
       else if (near.id === CITY.id) setStatus(`${CITY.name} is already the nearest area.`);
       else switchArea(near.id);
     },
-    () => setStatus("Couldn't get your location. Pick an area from the list instead.", true),
+    () => showError("Couldn't get your location. Pick an area from the list instead.", $(".area-row")),
     { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 },
   );
 });
@@ -184,6 +233,7 @@ $("#nearest-area").addEventListener("click", () => {
 // --- Theme and phone layout ----------------------------------------------------------------------
 
 initThemeToggle($<HTMLButtonElement>("#theme-toggle"));
+
 
 /** On phones the panel is a bottom sheet; its handle switches it between half and full height. */
 const sheetToggle = $<HTMLButtonElement>("#sheet-toggle");
@@ -253,11 +303,11 @@ function setKind(kind: Kind): void {
   state.kind = kind;
   applyKind();
   writeLink();
-  if (!statusEl.classList.contains("error")) setStatus(state.from && (state.to || !usesEnd()) ? "" : idleHint());
+  if (!hasError()) setStatus(state.from && (state.to || !usesEnd()) ? "" : idleHint());
 }
 
 /** What to do next, when nothing has been chosen yet. */
-const idleHint = () => (usesEnd() ? "Pick a start and an end: search, or tap the map." : "Pick a start: search, or tap the map.");
+const idleHint = () => (usesEnd() ? "Pick a start and an end: search, or choose on the map." : "Pick a start: search, or choose on the map.");
 
 for (const radio of document.querySelectorAll<HTMLInputElement>('input[name="kind"]')) {
   radio.addEventListener("change", () => setKind(radio.value === "draw" ? (radioValue("draw") as Kind) : (radio.value as Kind)));
@@ -344,8 +394,8 @@ function syncInputs(): void {
 function endsChanged(): void {
   if (state.kind === "route" && state.from && state.to) requestPlan();
   else if (!usesEnd()) setStatus(state.from ? "" : idleHint());
-  else if (state.from && !state.to) setStatus("Start set. Now pick an end: search, or tap the map.");
-  else if (!state.from && state.to) setStatus("End set. Now pick a start: search, or tap the map.");
+  else if (state.from && !state.to) setStatus("Start set. Now pick an end: search, or choose on the map.");
+  else if (!state.from && state.to) setStatus("End set. Now pick a start: search, or choose on the map.");
   else setStatus("");
 }
 
@@ -393,8 +443,9 @@ document.querySelectorAll<HTMLButtonElement>("[data-action]").forEach((button) =
 
 /** Location is used only on the device, and only when the user asks. */
 function locate(end: End): void {
+  const spot = $("[data-action=locate]").closest(".endpoint-actions")!;
   if (!("geolocation" in navigator)) {
-    setStatus("Your browser can't share your location.", true);
+    showError("Your browser can't share your location.", spot);
     return;
   }
   setStatus("Finding you… (your location stays on this device)");
@@ -404,14 +455,14 @@ function locate(end: End): void {
       const b = info?.bbox;
       if (b && (point[0] < b.west || point[0] > b.east || point[1] < b.south || point[1] > b.north)) {
         const near = nearestArea(point[0], point[1]);
-        setStatus(near.id === CITY.id ? `You seem to be outside ${CITY.name}.` : `You seem to be outside ${CITY.name}. ${near.name} is the nearest area; pick it above.`, true);
+        showError(near.id === CITY.id ? `You seem to be outside ${CITY.name}.` : `You seem to be outside ${CITY.name}. ${near.name} is the nearest area; pick it above.`, spot);
         return;
       }
       setEnd(end, point, MY_LOCATION, false, true);
       routeMap?.flyTo(point);
       endsChanged();
     },
-    () => setStatus("Couldn't get your location. You can search or tap the map instead.", true),
+    () => showError("Couldn't get your location. You can search, or choose on the map instead.", spot),
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 },
   );
 }
@@ -504,6 +555,7 @@ $<HTMLFormElement>("#planner").addEventListener("submit", (e) => {
 });
 
 function send(msg: ToWorker): void {
+  pendingType = msg.type;
   if (msg.type !== "spell") state.spell = null;
   showSuggestion(undefined);
   setShareable(true);
@@ -525,7 +577,7 @@ function requestPlan(): void {
   state.crawl = null;
   state.workout = null;
   if (!state.from || !state.to) {
-    setStatus("Pick both a start and an end first.", true);
+    showError("Pick both a start and an end first.", routeInputs(), "afterend", [!state.from && input("from"), !state.to && input("to")].filter((e) => !!e));
     return;
   }
   requestId++;
@@ -635,7 +687,11 @@ function clearShareImage(): void {
 }
 
 $("#make-image").addEventListener("click", async () => {
-  if (!lastCard || !routeMap) return;
+  if (!lastCard) return;
+  if (!routeMap) {
+    shareStatus("Share images need the map, which couldn't start in this browser.");
+    return;
+  }
   clearShareImage();
   shareStatus("Drawing your share image…");
   // A word kept out of links stays out of the image too: leave off the dashed ideal lettering,
@@ -888,7 +944,7 @@ function syncToolForms(): void {
 
 function needFrom(what: string): boolean {
   if (state.from) return true;
-  setStatus(`Pick a start first; the ${what} starts there.`, true);
+  showError(`Pick a start first; the ${what} starts there.`, routeInputs(), "afterend", [input("from")]);
   input("from").focus();
   return false;
 }
@@ -898,7 +954,7 @@ $<HTMLFormElement>("#crawl-form").addEventListener("submit", (e) => {
   if (!needFrom("crawl")) return;
   const toEnd = $<HTMLInputElement>("#crawl-end").checked;
   if (toEnd && !state.to) {
-    setStatus("Pick an end to finish there, or untick the box to loop back.", true);
+    showError("Pick an end to finish there, or untick the box to loop back.", routeInputs(), "afterend", [input("to")]);
     input("to").focus();
     return;
   }

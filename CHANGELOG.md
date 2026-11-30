@@ -29,11 +29,21 @@
 - Copy, route names and directions are drier and plainer. The safety notice is unchanged.
 - Passages and corridors through buildings that aren't public-facing (flats, offices, university buildings, hospitals) are no longer routed through unless they're tagged public, have a street name, or are confirmed against the city's list. In Lyon this removes the Université Lyon 1 campus corridors and about 150 private-looking passages.
 - Claims checked against the code: the sample routes are regenerated, the per-mode examples re-measured, the site size and the `pmtiles` checksum described as they are, and the package versions match the last release.
+- Polish from an audit against Apple's Human Interface Guidelines and the usual signs of a generic site:
+  - errors show next to the field they're about (the start and end, a location button, or the form's button), not at the top of the panel;
+  - the map shows while the walking graph loads, instead of after;
+  - a 404 page that leads back to the planner, link previews with a real screenshot (`npm run social` remakes it), and a home-screen icon;
+  - route names and famous routes in sentence case like the rest of the page; "Use nearest area", "Variation" instead of "Seed", and "choose on the map" rather than "tap";
+  - the logo in one colour and no uppercase labels;
+  - larger small print (the safety notice, credits and step numbers are at least 13 px), 44 px header and map buttons, a 44 px tap area round map pins, a check mark on the selected mode, outlines for selected choices in forced-colours mode, and a darker normal route that stands out from the map.
 - `npm run determinism` checks that every planner gives the same answer in Safari (JavaScriptCore), Chromium and Node (V8), so a shared link shows the same walk in any browser. All 388 requests match.
 - Documentation rewritten as project documentation; working notes no longer live in the repository.
 - The browser smoke test runs in CI with the runner's Chrome. It also watches the workers' requests, checks IndexedDB and Cache Storage are empty, and reports any wait that times out instead of carrying on.
 
 ### Fixed
+
+- The page works around the notch on a phone held sideways: the header, planner, map buttons and credits keep clear of it.
+- If the route planner can't start, the page says so instead of showing "Loading the map…" forever. Without WebGL there's no map, but search, planning and directions still work, and the map's area says why it's empty.
 
 - The page's workers now run under its Content-Security-Policy. Started from the site's files, they took their policy from those files' headers, and Pages sends none; they now start from `blob:` URLs, which inherit the page's. Nothing in them reached another host, but nothing stopped it either.
 - DC, Arlington and Silver Spring now include the paths on the other side of the state lines inside their boxes. Each was built from one state's extract, so most of DC was unroutable from the Arlington area ("too far from any walkable path") despite showing on the map. When a point can't be placed, the message now says whether it's outside the area and names an area that covers it.

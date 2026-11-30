@@ -85,6 +85,8 @@ function findBrowser() {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** The error on show: next to a field, or in the status line when it isn't about one. */
+const SHOWN_ERROR = "(document.querySelector('.field-error:not([hidden])') ?? document.querySelector('#status.error'))";
 const server = process.env.SERVE ? spawn(process.execPath, [join(import.meta.dirname, "serve-gz.mjs"), process.env.SERVE], { stdio: "inherit" }) : null;
 // If the server can't start (say the port's taken by an old one serving an old build), stop.
 server?.on("exit", (code) => { if (code) { console.log(`FAILED: the server for ${process.env.SERVE} exited (${code})`); process.exit(1); } });
@@ -217,7 +219,7 @@ async function runCase(c) {
     for (let i = 0; i < 120; i++) {
       await sleep(250);
       status = (await evaluate("(document.getElementById('announcer')?.textContent || document.getElementById('status')?.textContent) ?? ''")) ?? "";
-      if (c.expectError ? await evaluate("document.getElementById('status').classList.contains('error')") : wantRoute ? READY.test(status) : /^(Pick a start|Start set)/.test(status)) return;
+      if (c.expectError ? await evaluate(SHOWN_ERROR + " !== null") : wantRoute ? READY.test(status) : /^(Pick a start|Start set)/.test(status)) return;
     }
     problems.push(`timed out after 30 s waiting for ${c.expectError ? "an error" : wantRoute ? "a route" : "the page to load"} (status: ${status.slice(0, 80)})`);
   };
@@ -290,17 +292,20 @@ async function runCase(c) {
     if (keys[2] !== "no-right") problems.push(`rapid modes: link mode is ${keys[2]}, not the last one clicked`);
   }
   if (c.expectError) {
-    // The error must be on screen, not below the sections or under the sheet.
+    // The error must be on screen, not below the sections or under the sheet, and (for the start
+    // and end being the same spot) next to the start and end fields.
     const seen = JSON.parse(await evaluate(`JSON.stringify((() => {
-      const s = document.getElementById('status'); const b = s.getBoundingClientRect();
+      const s = ${SHOWN_ERROR}; if (!s) return { error: false };
+      const b = s.getBoundingClientRect();
       const at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
-      return { error: s.classList.contains('error'), text: s.textContent, onScreen: b.top >= 0 && b.bottom <= innerHeight && b.height > 0, uncovered: !!at && s.contains(at) };
+      return { error: true, text: s.textContent, onScreen: b.top >= 0 && b.bottom <= innerHeight && b.height > 0, uncovered: !!at && s.contains(at),
+        nextToFields: s.previousElementSibling?.id === 'route-inputs' };
     })())`));
-    if (!seen.error || !seen.onScreen || !seen.uncovered) problems.push(`error not visible: ${JSON.stringify(seen)}`);
+    if (!seen.error || !seen.onScreen || !seen.uncovered || !seen.nextToFields) problems.push(`error not visible next to its fields: ${JSON.stringify(seen)}`);
   }
   if (c.longWalk) {
     const seen = JSON.parse(await evaluate("JSON.stringify({ title: document.getElementById('route-name').textContent, same: !document.getElementById('same-box').hidden, chips: !document.getElementById('mode-chips').hidden, finish: document.body.textContent.includes('of walking: set off now') })"));
-    if (seen.title === "Just the Normal Route" || seen.same || !seen.chips || !seen.finish) problems.push(`long walk: no detour or no finish time (${JSON.stringify(seen)})`);
+    if (seen.title === "Just the normal route" || seen.same || !seen.chips || !seen.finish) problems.push(`long walk: no detour or no finish time (${JSON.stringify(seen)})`);
   }
   if (c.noLimit) {
     const seen = JSON.parse(await evaluate("JSON.stringify({ ticked: document.getElementById('no-limit').checked, link: location.search.includes('nolimit=1') })"));

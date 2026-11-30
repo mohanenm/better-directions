@@ -45,7 +45,7 @@ describe("names and arrival lines only claim what the route has", () => {
   it("a buildings route with no buildings gets a plain name and plain arrival line", () => {
     const { fi, p } = plan("lyon", [4.90689, 45.73512], [4.90836, 45.73228], "buildings");
     if (deliversMode("buildings", p.betterStats)) return; // the data changed; nothing to check
-    expect(["A Different Way Round", "The Long Way, Plainly"]).toContain(p.name);
+    expect(["A different way round", "The long way, plainly"]).toContain(p.name);
     const arrive = directions(fi, p, "A", "B").at(-1)!.text;
     expect(arrive).not.toMatch(/courtyards|indoors/);
   });

@@ -1,0 +1,11 @@
+/* The 404 page (served by GitHub Pages for any missing path). Same colours as the app. */
+:root { color-scheme: light; --ink: #0f172a; --ink-soft: #475569; --paper: #ffffff; --accent: #3b34c9; --accent-ink: #ffffff; }
+@media (prefers-color-scheme: dark) { :root { color-scheme: dark; --ink: #e7ebf3; --ink-soft: #a4aec0; --paper: #121826; --accent: #a8b0ff; --accent-ink: #121640; } }
+html { font: 17px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--paper); }
+body { margin: 0; padding: max(2rem, env(safe-area-inset-top)) max(1.25rem, env(safe-area-inset-right)) 2rem max(1.25rem, env(safe-area-inset-left)); }
+main { max-width: 32rem; margin: 10vh auto 0; }
+.brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; margin: 0 0 1.5rem; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 0 0 0.75rem; }
+p { color: var(--ink-soft); margin: 0 0 1.25rem; }
+.button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1.25rem; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 650; text-decoration: none; }
+.button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }

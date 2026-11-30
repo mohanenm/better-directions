@@ -10,6 +10,18 @@
     <title>Better Directions: the long way round, on purpose</title>
     <meta name="description" content="A walking router that takes the long way round on purpose: up the staircases, through the passages, across the parks. Lyon, Washington DC, Virginia, Maryland, Chicago, Oregon, Copenhagen and Malmö. For fun.">
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <!-- Link previews (Messages, Slack, social sites). The image is a real screenshot: npm run social. -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Better Directions">
+    <meta property="og:title" content="Better Directions: the long way round, on purpose">
+    <meta property="og:description" content="A walking router that takes the long way round on purpose: up the staircases, through the passages, across the parks. For fun.">
+    <meta property="og:url" content="https://mohanenm.github.io/better-directions/">
+    <meta property="og:image" content="https://mohanenm.github.io/better-directions/social.jpg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="The planner beside a map of Lyon, with a route up the staircases from Place Bellecour to Place des Terreaux.">
+    <meta name="twitter:card" content="summary_large_image">
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -32,7 +44,7 @@
     </header>
 
     <main class="layout">
-      <div id="map" class="map" role="region" aria-label="Map. Choose places with the search fields, or tap the map. Arrow keys pan, plus and minus zoom." tabindex="0"></div>
+      <div id="map" class="map" role="region" aria-label="Map. Choose places with the search fields, or on the map. Arrow keys pan, plus and minus zoom." tabindex="0"></div>
 
       <section id="panel" class="panel" aria-label="Route planner">
         <button type="button" class="sheet-handle" id="sheet-toggle" aria-expanded="false" aria-controls="panel" aria-label="Full-height planner"></button>
@@ -45,7 +57,7 @@
           <div class="area-row">
             <label for="area" class="visually-hidden">Area</label>
             <span class="select-pill"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><select id="area"></select></span>
-            <button type="button" class="chip" id="nearest-area">Nearest to me</button>
+            <button type="button" class="chip" id="nearest-area">Use nearest area</button>
           </div>
           <p class="help area-note" id="area-note" hidden></p>
 
@@ -63,14 +75,14 @@
               <div class="endpoint" data-end="from">
                 <label for="from-input" class="end-badge from"><span aria-hidden="true">A</span><span class="visually-hidden">From</span></label>
                 <div class="combo">
-                  <input id="from-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="from-list" autocomplete="off" placeholder="Start: search, or tap the map" spellcheck="false">
+                  <input id="from-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="from-list" autocomplete="off" placeholder="Start: search, or choose on the map" spellcheck="false">
                   <ul id="from-list" class="options" role="listbox" aria-label="Matching places" hidden></ul>
                 </div>
               </div>
               <div class="endpoint" data-end="to" id="to-endpoint">
                 <label for="to-input" class="end-badge to"><span aria-hidden="true">B</span><span class="visually-hidden">To</span></label>
                 <div class="combo">
-                  <input id="to-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="to-list" autocomplete="off" placeholder="End: search, or tap the map" spellcheck="false">
+                  <input id="to-input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="to-list" autocomplete="off" placeholder="End: search, or choose on the map" spellcheck="false">
                   <ul id="to-list" class="options" role="listbox" aria-label="Matching places" hidden></ul>
                 </div>
               </div>
@@ -171,8 +183,8 @@
             <div class="more-body">
               <label class="check" data-kind="route"><input type="checkbox" id="no-limit"> No time limit: allow over 2 h (at most 4× the normal walk)</label>
               <div class="seed-row" id="seed-row" hidden>
-                <span>Seed <output id="seed-value" for="shuffle">1</output></span>
-                <button type="button" id="shuffle" class="secondary">New seed</button>
+                <span>Variation <output id="seed-value" for="shuffle">1</output></span>
+                <button type="button" id="shuffle" class="secondary">Another variation</button>
               </div>
               <div class="endpoint-actions">
                 <button type="button" class="chip" data-action="centre" data-end="from"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/></svg>Start at map centre</button>
@@ -247,7 +259,7 @@
       </div>
       <p>Better Directions finds a deliberately longer walk between two places, and shows the normal route next to it so you know what the detour costs. It also plans crawls, workout loops and walks that draw a shape or spell a word.</p>
       <p>It only uses paths that are open to walkers in OpenStreetMap. It never routes along railways, motorways, construction or anything marked private, and it only goes through buildings by mapped public passages. It can still be wrong: the map may be out of date, and gates and doors close. Follow signs, and skip anything that looks closed or unsafe.</p>
-      <p>Everything runs on your device. There are no cookies, no tracking and no accounts, and the page talks to no one but this site. Your location is used only when you tap "Start at my location" or "Nearest to me", and it stays on your device. Shared links and images include your start and end points.</p>
+      <p>Everything runs on your device. There are no cookies, no tracking and no accounts, and the page talks to no one but this site. Your location is used only when you choose "Start at my location" or "Use nearest area", and it stays on your device. Shared links and images include your start and end points.</p>
     </dialog>
 
     <footer class="attribution">

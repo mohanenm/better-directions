@@ -1,5 +1,5 @@
 /**
- * Route names: "Stairway to Somewhere", "Through the Shops", "The Croissant Route".
+ * Route names, in sentence case like the rest of the page: "Stairway to somewhere", "Through the shops", "The croissant route".
  * Deterministic: the same route, mode and seed always get the same name. Names come from the
  * route's own stats and, where it reads well, a real place on it (a staircase, a park).
  */
@@ -78,43 +78,43 @@ export function sameAsNormalReason(p: { mode: ModeId; normal: Route; better: Rou
 export function routeName(fi: FeatureIndex, mode: ModeId, stats: CostOfFun, route: Route, seed: number, normal?: CostOfFun): string {
   const pick = (options: string[]) => choose(options, seed, route, fi.g);
   // Don't name a route for something it doesn't have.
-  if (!deliversMode(mode, stats)) return pick(["A Different Way Round", "The Long Way, Plainly"]);
+  if (!deliversMode(mode, stats)) return pick(["A different way round", "The long way, plainly"]);
   switch (mode) {
     case "stairs": {
       const stair = signatureStaircase(fi, route);
-      if (stats.stepsUp >= 300) return pick([`${stats.stepsUp} Steps Up`, "Stairway to Somewhere", "The Long Way Up"]);
-      if (stair) return pick([`Via ${stair}`, `${stair}, and Then Some`]);
-      return pick(["The Stair Route", "Up and Over", "The Step Collector"]);
+      if (stats.stepsUp >= 300) return pick([`${stats.stepsUp} steps up`, "Stairway to somewhere", "The long way up"]);
+      if (stair) return pick([`Via ${stair}`, `${stair}, and then some`]);
+      return pick(["The stair route", "Up and over", "The step collector"]);
     }
     case "buildings":
-      if (stats.malls) return pick(["Through the Shops", "Indoors, Mostly"]);
-      if (stats.buildings >= 5) return pick(["Through the Walls", "The Passage Route", "The Traboule Route"]);
-      return pick(["The Inside Route", "A Short Cut Through"]);
+      if (stats.malls) return pick(["Through the shops", "Indoors, mostly"]);
+      if (stats.buildings >= 5) return pick(["Through the walls", "The passage route", "The traboule route"]);
+      return pick(["The inside route", "A short cut through"]);
     case "trail":
-      if (stats.trailShare >= 0.5) return pick(["Mostly Unpaved", "The Gravel Route", "Mud Optional"]);
-      return pick(["Paths Less Paved", "Some Dirt Involved", "Off the Pavement"]);
+      if (stats.trailShare >= 0.5) return pick(["Mostly unpaved", "The gravel route", "Mud optional"]);
+      return pick(["Paths less paved", "Some dirt involved", "Off the pavement"]);
     case "parks": {
       const park = signaturePark(fi, route);
-      if (stats.parks >= 5) return pick([`${stats.parks} Parks`, "Park to Park", "The Green Route"]);
-      if (park) return pick([`Via ${park}`, `A Stroll Through ${park}`]);
-      return pick(["The Leafy Route", "Some Grass Involved"]);
+      if (stats.parks >= 5) return pick([`${stats.parks} parks`, "Park to park", "The green route"]);
+      if (park) return pick([`Via ${park}`, `A stroll through ${park}`]);
+      return pick(["The leafy route", "Some grass involved"]);
     }
     case "snacks": {
       const sweet = stats.snacks.bakery + stats.snacks.pastry + stats.snacks.chocolate;
-      if (stats.snacks.bakery >= 3) return pick(["The Croissant Route", "Bakery to Bakery", "Carbohydrate Corridor"]);
-      if (sweet >= 2) return pick(["The Pastry Route", "Sugar, Then Walking"]);
-      return pick(["The Coffee Route", "Snacks Available"]);
+      if (stats.snacks.bakery >= 3) return pick(["The croissant route", "Bakery to bakery", "Carbohydrate corridor"]);
+      if (sweet >= 2) return pick(["The pastry route", "Sugar, then walking"]);
+      return pick(["The coffee route", "Snacks available"]);
     }
     case "no-right":
-      if (stats.rightTurns === 0 && normal?.rightTurns === 0) return pick(["No Rights Needed", "Left Was Always Enough"]);
+      if (stats.rightTurns === 0 && normal?.rightTurns === 0) return pick(["No rights needed", "Left was always enough"]);
       return stats.rightTurns === 0
-        ? pick(["Left, Left, Left", "The Sinister Route", "No Rights Reserved"])
-        : pick(["Mostly Left", "Nearly Sinister"]);
+        ? pick(["Left, left, left", "The sinister route", "No rights reserved"])
+        : pick(["Mostly left", "Nearly sinister"]);
     case "inconvenient": {
       const turns = stats.leftTurns + stats.rightTurns + stats.uTurns;
-      return pick([`${turns} Turns Later`, "Every Which Way", "Zig, Then Zag", "The Long Way Round"]);
+      return pick([`${turns} turns later`, "Every which way", "Zig, then zag", "The long way round"]);
     }
     case "chaos":
-      return pick([`Seed ${seed}`, `Detour #${seed}`, "The Scenic Route. Very Scenic.", "The Long Way, Randomly"]);
+      return pick([`Variation ${seed}`, `Detour #${seed}`, "The scenic route. Very scenic.", "The long way, randomly"]);
   }
 }

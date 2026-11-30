@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Serves dist/ under /better-directions/ as GitHub Pages does, for `npm run smoke` and `npm run perf`:
- * gzip, and a 404 for a missing file. Vite's preview server doesn't compress, which roughly
+ * gzip, and a 404 (with 404.html) for a missing file. Vite's preview server doesn't compress, which roughly
  * triples the graph download, and answers missing files with the page, which hides them.
  *
  *   npm run pages:gz &      # http://localhost:4174/better-directions/
@@ -33,6 +33,11 @@ createServer(async (req, res) => {
     res.writeHead(200, { "content-type": TYPES[extname(file)] ?? "application/octet-stream", ...(gz ? { "content-encoding": "gzip" } : {}) });
     res.end(gz ? body.gz : body.raw);
   } catch {
-    res.writeHead(404).end();
+    // Like Pages: a missing path gets the site's 404.html, with a 404 status.
+    try {
+      res.writeHead(404, { "content-type": "text/html" }).end(await readFile(join(ROOT, "404.html")));
+    } catch {
+      res.writeHead(404).end();
+    }
   }
 }).listen(PORT, () => console.log(`Serving ${ROOT} with gzip at http://localhost:${PORT}${BASE}`));
