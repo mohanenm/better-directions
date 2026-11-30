@@ -1,5 +1,5 @@
 /**
- * Every edge and node of every committed graph, checked against the README's promises by the
+ * Every edge and node of every committed graph, checked against the promises in docs/SAFETY.md by the
  * independent oracle (test/oracle.ts), with no routing. No route can break a promise that no
  * edge breaks. This reads the build's output as it is, with the direction flags in the file,
  * not the browser's audit of it, so it checks the build too.
@@ -75,7 +75,7 @@ describe("the oracle itself", () => {
   });
 });
 
-describe.each(AREAS)("%s: no edge or node in the committed graph breaks a README promise", (area) => {
+describe.each(AREAS)("%s: no edge or node in the committed graph breaks a safety promise", (area) => {
   it("every edge, both ends and the direction flags", () => {
     const g = readArea(area);
     const broken = brokenPromises(g);
