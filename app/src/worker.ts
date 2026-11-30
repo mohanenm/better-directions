@@ -20,7 +20,9 @@ let source: TileSource | null = null;
 const post = (msg: FromWorker) => self.postMessage(msg);
 
 async function fetchData(file: string, fresh = false): Promise<Response> {
-  const res = await fetch(cityData(`graph/${file}`), fresh ? { cache: "no-store" } : {});
+  // Absolute: the worker starts from a blob: URL (see ui/csp-worker.ts), which can't resolve paths.
+  const url = new URL(cityData(`graph/${file}`), import.meta.url);
+  const res = await fetch(url, fresh ? { cache: "no-store" } : {});
   if (!res.ok) throw new Error(`Couldn't load the map data (${res.status}). Try again.`);
   return res;
 }

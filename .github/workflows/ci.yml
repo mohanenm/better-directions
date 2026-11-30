@@ -47,3 +47,30 @@ jobs:
       - run: npm run build
       # Includes the safety property test on the committed Lyon graph.
       - run: npm test
+
+  smoke:
+    name: Browser smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "26"
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # The runner's own Chrome against the built site, served as Pages serves it (gzip, real 404s).
+      # Fails on any CSP violation, script error, request to another host, worker outside the
+      # page's CSP, stored data or wait that times out.
+      - run: node scripts/smoke.mjs "$RUNNER_TEMP/smoke"
+        env:
+          SERVE: dist
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: smoke-screenshots
+          path: ${{ runner.temp }}/smoke
+          retention-days: 7

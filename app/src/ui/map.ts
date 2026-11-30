@@ -20,11 +20,13 @@ import {
 } from "maplibre-gl";
 import maplibreWorkerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
 import { colour } from "./colours";
+import { cspWorkerUrl } from "./csp-worker";
 import { currentTheme, onThemeChange, type Theme } from "./theme";
 import type { Pin } from "./protocol";
 import type { Bbox } from "./url";
 
-setWorkerUrl(maplibreWorkerUrl);
+// From a blob: URL, so MapLibre's workers run under the page's CSP (see csp-worker.ts).
+setWorkerUrl(cspWorkerUrl(maplibreWorkerUrl));
 
 type Line = [number, number][];
 type Lines = Line | Line[];
