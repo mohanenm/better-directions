@@ -47,7 +47,7 @@ const CASES = [
     query: "?area=dc&from=-77.04340,38.90960&to=-77.02970,38.90960&fromName=Dupont%20Circle&toName=Logan%20Circle&mode=no-right" },
   { name: "phone-dark", width: 390, height: 844, mobile: true, dark: true, keyboard: true,
     query: "" },
-  { name: "dark-switch", width: 1280, height: 800, mobile: false, theme: true,
+  { name: "system-dark", width: 1280, height: 800, mobile: false, theme: true,
     query: "?area=chicago&from=-87.64030,41.87890&to=-87.62330,41.88270&fromName=Union%20Station&toName=Cloud%20Gate&mode=stairs" },
   { name: "no-elevation", width: 390, height: 844, mobile: true, noTerrain: true,
     query: "?area=copenhagen&from=12.56830,55.67610&to=12.58780,55.69260&fromName=R%C3%A5dhuspladsen&toName=%C3%98sterport&mode=parks" },
@@ -256,14 +256,13 @@ async function runCase(c) {
     if (!via || listed !== 1) problems.push(`park stop: link via=${via}, ${listed} stops listed`);
   }
   if (c.theme) {
-    // Switch to dark with a route on the map: the page, the basemap and the route all follow,
-    // and the route is still drawn. The share image is a snapshot of the map, so sample it.
-    const before = await evaluate("document.getElementById('theme-toggle').getAttribute('aria-pressed')");
-    await evaluate("document.getElementById('theme-toggle').click()");
+    // The system turns dark with a route on the map: the page, the basemap and the route all
+    // follow, and the route is still drawn. The share image is a snapshot of the map, so sample it.
+    const before = await evaluate("getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()");
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
     await sleep(2500);
-    const after = JSON.parse(await evaluate(`JSON.stringify({ pressed: document.getElementById('theme-toggle').getAttribute('aria-pressed'),
-      theme: document.documentElement.dataset.theme, paper: getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() })`));
-    if (before !== "false" || after.pressed !== "true" || after.theme !== "dark" || after.paper !== "#121826") problems.push(`theme: switch didn't turn dark (${before} -> ${JSON.stringify(after)})`);
+    const after = await evaluate("getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()");
+    if (!/^#fff(fff)?$/.test(before) || after !== "#121826") problems.push(`theme: the page didn't follow the system to dark (${before} -> ${after})`);
     await evaluate("document.getElementById('make-image').click()");
     const ready = await waitFor("the share image", "!document.getElementById('share-image').hidden && document.getElementById('share-preview').naturalWidth > 0", 40);
     const seen = JSON.parse(await evaluate(`JSON.stringify((() => {

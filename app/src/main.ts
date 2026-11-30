@@ -17,7 +17,6 @@ import type { ArtResultMsg, FromWorker, Pin, PlanResult, ReadyInfo, SpellResultM
 import { artCard, planCard, renderArt, renderResult, renderSpell, renderTour, sameRouteNote, setAreaNotes, setTerrainKnown, spellCard, tourCard } from "./ui/render";
 import { haversineM } from "./router/geometry";
 import { renderShareImage, type ShareCard } from "./ui/share-image";
-import { initThemeToggle } from "./ui/theme";
 import type { Place } from "./ui/search";
 import { MAX_LINK_STOPS, parseLink, serializeLink, type Kind, type LinkState } from "./ui/url";
 
@@ -230,9 +229,7 @@ $("#nearest-area").addEventListener("click", () => {
   );
 });
 
-// --- Theme and phone layout ----------------------------------------------------------------------
-
-initThemeToggle($<HTMLButtonElement>("#theme-toggle"));
+// --- Phone layout --------------------------------------------------------------------------------
 
 
 /** On phones the panel is a bottom sheet; its handle switches it between half and full height. */

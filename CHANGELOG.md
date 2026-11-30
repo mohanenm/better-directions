@@ -14,7 +14,7 @@
 - Famous routes for the new mode, a crawl and a workout.
 - Longer walks: a detour may run to two hours, and may always add up to half an hour to the normal walk, so walks that are already long still get a detour. Tick "No time limit" to let it run to four times the normal walk; a route that's just the normal one because no detour fitted offers "Remove the time limit" right there. Crawls and workouts go up to two hours, spelled words too; shapes have a 1 h 15 option. Walks over an hour say roughly when you'd finish.
 - Big areas load faster: DC's and Chicago's walking graphs are cut into tiles, and the page loads only the part a request can reach. On an emulated slow phone, DC's first route takes about 9 seconds instead of 16, and Chicago's about 8 instead of 11; and the routes are exactly those the whole graph would give. Planning also skips candidates that could never fit the time cap, which changes a few routes slightly.
-- Dark mode, with a dark basemap. It follows the system setting, and a switch in the header changes it for the visit (nothing is stored).
+- Dark mode, with a dark basemap, following the system setting.
 
 ### Changed
 
@@ -32,6 +32,7 @@
 - Polish from an audit against Apple's Human Interface Guidelines and the usual signs of a generic site:
   - errors show next to the field they're about (the start and end, a location button, or the form's button), not at the top of the panel;
   - the map shows while the walking graph loads, instead of after;
+  - no dark-mode switch: the page follows the system setting, as Apple advises;
   - a 404 page that leads back to the planner, link previews with a real screenshot (`npm run social` remakes it), and a home-screen icon;
   - route names and famous routes in sentence case like the rest of the page; "Use nearest area", "Variation" instead of "Seed", and "choose on the map" rather than "tap";
   - the logo in one colour and no uppercase labels;

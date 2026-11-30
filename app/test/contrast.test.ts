@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(new URL("../src/style.css", import.meta.url), "utf8");
-const lightBlock = css.slice(css.indexOf(':root, [data-theme="light"] {'), css.indexOf("}", css.indexOf(':root, [data-theme="light"] {')));
+const lightBlock = css.slice(css.indexOf(':root {'), css.indexOf("}", css.indexOf(':root {')));
 const vars = Object.fromEntries([...lightBlock.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1]!, m[2]!]));
 
 function luminance(hex: string): number {
