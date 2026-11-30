@@ -1,10 +1,10 @@
 /**
- * An oracle for the property tests, written from the promises in the README's Safety section.
+ * An oracle for the property tests, written from the promises in docs/SAFETY.md.
  *
  * It imports nothing from src/safety (rules.ts or limits.ts) on purpose. It's a second, separate
  * reading of the promises, so a bug or a quiet change in the router's own rules can't also hide
  * in the check. Every number and tag value here is a literal. If you change a rule or a limit,
- * this file has to change too, in the same commit as the README.
+ * this file has to change too, in the same commit as docs/SAFETY.md.
  *
  * Where it can, it's a little stricter than the rules: values are trimmed, lower-cased and split
  * on ";" everywhere, not only for access and foot. It can't check promises the graph has no data
@@ -39,15 +39,15 @@ const allOf = (tags: Tags, key: string, list: readonly string[]): boolean => {
   return vs.length > 0 && vs.every((v) => list.includes(v));
 };
 
-// README: "a way or gate is walkable only if its access is absent or open to the public (yes,
+// SAFETY.md: "a way or gate is walkable only if its access is absent or open to the public (yes,
 // permissive, designated, public, destination or customers)".
 const OPEN = ["yes", "permissive", "designated", "public", "destination", "customers"];
-// README: on a way, "all but private and no give way to explicit foot permission"; on a gate or
+// SAFETY.md: on a way, "all but private and no give way to explicit foot access"; on a gate or
 // bollard, foot permission wins over any access value (access=no, foot=yes is how OSM says "no
 // vehicles, walkers welcome").
 const NEVER_ON_WAYS = ["private", "no"];
 const FOOT_GRANTED = ["yes", "designated", "permissive"];
-// README: "The same goes for foot". foot=official is the legal form of designated in some
+// SAFETY.md: "foot has its own allow-list". foot=official is the legal form of designated in some
 // countries (Germany, Austria), so it's open as well.
 const FOOT_OPEN = ["yes", "permissive", "designated", "official", "destination", "customers"];
 
@@ -61,7 +61,7 @@ function accessBroken(tags: Tags, gate: boolean): string | null {
   return null;
 }
 
-// README: "Walking only." These are every highway kind a walker may use, plus fast roads and
+// SAFETY.md: "Walking only." These are every highway kind a walker may use, plus fast roads and
 // cycle or bridle ways, which have conditions below.
 const WALKING = [
   "footway", "path", "pedestrian", "steps", "corridor", "living_street", "track", "platform",
@@ -82,7 +82,7 @@ function sidewalkMapped(tags: Tags): boolean {
   return ["sidewalk:both", "sidewalk:left", "sidewalk:right"].some((k) => anyOf(tags, k, ["yes"]));
 }
 
-/** Which README promise walking this way would break, or null if none. */
+/** Which SAFETY.md promise walking this way would break, or null if none. */
 export function wayPromiseBroken(tags: Tags): string | null {
   const hw = one(tags, "highway");
   if (hw === undefined) return "not a path or street";
@@ -96,7 +96,7 @@ export function wayPromiseBroken(tags: Tags): string | null {
     return "driveway";
   }
   if (FAST.includes(hw)) {
-    // README: "Never on motorways or trunk roads unless they have foot=yes or a mapped sidewalk."
+    // SAFETY.md: "Never on motorways or trunk roads unless they have foot=yes or a mapped sidewalk."
     if (!(one(tags, "foot") === "yes" || sidewalkMapped(tags))) return `${hw} without foot=yes or a sidewalk`;
   } else if (NOT_FOR_WALKERS_UNLESS_SIGNED.includes(hw)) {
     if (!footGranted) return `${hw} without foot permission`;
@@ -104,12 +104,12 @@ export function wayPromiseBroken(tags: Tags): string | null {
     return `highway=${hw}`;
   }
   if (BUSY.includes(hw) && !footGranted) {
-    // README: "On a busy road with no sidewalk on either side, nothing. Where the sidewalk is
+    // SAFETY.md: "On a busy road with no sidewalk on either side, nothing. Where the sidewalk is
     // mapped as a separate way on both sides, the router uses those."
     if (sidewalkEverywhere(tags, NO_SIDEWALK)) return "busy road with no sidewalk";
     if (sidewalkEverywhere(tags, ["separate"])) return "busy road with separate sidewalks";
   }
-  // README: "It excludes escalators with unknown direction, mountain paths..."
+  // SAFETY.md: "It excludes escalators with unknown direction, mountain paths..."
   const conveying = one(tags, "conveying");
   if (conveying !== undefined && !["forward", "backward", "no"].includes(conveying)) return "escalator of unknown direction";
   const sac = one(tags, "sac_scale");
@@ -135,20 +135,20 @@ export interface NodeSurroundings {
   onFenceOrWall: boolean;
 }
 
-/** Which README promise passing this node would break, or null if none. */
+/** Which SAFETY.md promise passing this node would break, or null if none. */
 export function nodePromiseBroken(tags: Tags, around: NodeSurroundings): string | null {
   const access = accessBroken(tags, true);
   if (access) return `gate: ${access}`;
   if (one(tags, "locked") === "yes") return "locked";
   if (one(tags, "crossing") === "no") return "crossing=no";
-  // README: "Railways are crossed only at mapped crossings with foot access."
+  // SAFETY.md: "Railways are crossed only at mapped crossings with foot access."
   if (around.onRailway && !anyOf(tags, "railway", ["crossing", "level_crossing", "tram_crossing", "tram_level_crossing"])) {
     return "railway without a mapped crossing";
   }
   if (around.onFastRoad && !(anyOf(tags, "highway", ["crossing", "traffic_signals"]) || "crossing" in tags)) {
     return "fast road without a marked crossing";
   }
-  // README: "It excludes ... gaps in fences that aren't gates".
+  // SAFETY.md: "It excludes ... gaps in fences that aren't gates".
   const barrier = one(tags, "barrier");
   const opening = barrier !== undefined && !["wall", "fence", "hedge", "retaining_wall", "city_wall", "guard_rail", "ditch", "yes"].includes(barrier);
   if (around.onFenceOrWall && !opening && !("entrance" in tags)) return "gap in a fence or wall that isn't a gate";
@@ -162,7 +162,7 @@ export interface Building {
 
 /**
  * For a way the build found running through a building: which promise it would break, or null.
- * README: "'Through a building' means a mapped passage (tunnel=building_passage, covered=yes,
+ * SAFETY.md: "'Through a building' means a mapped passage (tunnel=building_passage, covered=yes,
  * highway=corridor or indoor=corridor) and only where it's plausibly public: through a shop,
  * mall or station, or with public access tags, a street name, or a confirmation against the
  * city's list." Bridges and tunnels inside a building's outline are on another level.
@@ -190,7 +190,7 @@ export function passagePromiseBroken(
   return "passage through a building with no sign it's public";
 }
 
-/** README: "Streets that run under a building without a mapped tunnel are kept". Streets only. */
+/** SAFETY.md: "Streets that run under a building without a mapped tunnel are kept". Streets only. */
 export function underBuildingPromiseBroken(tags: Tags): string | null {
   const streets = [
     "residential", "service", "unclassified", "living_street",
@@ -204,12 +204,12 @@ export function underBuildingPromiseBroken(tags: Tags): string | null {
   return null;
 }
 
-// --- Time limits, from the README, as literals ------------------------------------------------
+// --- Time limits, from SAFETY.md, as literals ---------------------------------------------------
 
 const HOUR = 3600;
 
 /**
- * README: "A better route takes at most four times the normal walking time, and never more than
+ * SAFETY.md: "A better route takes at most four times the normal walking time, and never more than
  * two hours unless the normal walk is longer, though it may always add up to half an hour to the
  * normal walk. Tick 'No time limit' and only the four times applies."
  */
@@ -219,16 +219,16 @@ export function detourLimitSeconds(normalSeconds: number, noLimit: boolean): num
   return Math.max(limit, Math.min(normalSeconds + HOUR / 2, 4 * normalSeconds));
 }
 
-/** README: "Crawls and workouts are limited to the length you pick, up to two hours". */
+/** SAFETY.md: "Crawls and workouts are limited to the length you pick, up to two hours". */
 export const loopLimitSeconds = (minutes: number): number => Math.min(minutes * 60, 2 * HOUR);
 
-/** README: "shapes to an hour, or an hour and a half for the 1 h 15 option". */
+/** SAFETY.md: "shapes to an hour, or an hour and a half for the 1 h 15 option". */
 export const shapeLimitSeconds = (minutes: number): number => (minutes > 60 ? 1.5 * HOUR : HOUR);
 
-/** README: "no walk between two pubs or wine stops is over 800 m". */
+/** SAFETY.md: "Pub and wine crawls never walk more than 800 m between two stops". */
 export const DRINK_LEG_LIMIT_M = 800;
 
-/** README: words are spelled within two hours. */
+/** SAFETY.md: spelled words are limited to two hours. */
 export const WORD_LIMIT_SECONDS = 2 * HOUR;
 
 // --- A whole graph -------------------------------------------------------------------------------

@@ -1,7 +1,7 @@
 /**
  * The safety property test: random walks from every planner, checked by an independent oracle.
  *
- * The oracle (test/oracle.ts) is written from the README's promises. It imports nothing from
+ * The oracle (test/oracle.ts) is written from the promises in docs/SAFETY.md. It imports nothing from
  * src/safety: not the rules, not the limits. So a bug in the router's rules, or a quiet change to
  * a limit, fails here rather than being agreed with. On a real graph every edge already passes
  * (oracle.test.ts checks that directly), so on real graphs this mainly tests connection,
@@ -164,7 +164,7 @@ const without = (t: Tags, ...keys: string[]): Record<string, string> =>
   Object.fromEntries(Object.entries(t).filter(([k]) => !keys.includes(k)));
 const SIDEWALKS = ["sidewalk", "sidewalk:both", "sidewalk:left", "sidewalk:right"];
 
-/** Ways to make a way forbidden. Each one is written so the README rules it out whatever else the way has. */
+/** Ways to make a way forbidden. Each one is written so docs/SAFETY.md rules it out whatever else the way has. */
 const FORBID_WAY: ((t: Tags) => Record<string, string>)[] = [
   (t) => ({ ...t, access: "private" }),
   (t) => ({ ...t, access: "No" }),
