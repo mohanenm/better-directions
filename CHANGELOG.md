@@ -29,6 +29,7 @@
 - Copy, route names and directions are drier and plainer. The safety notice is unchanged.
 - Passages and corridors through buildings that aren't public-facing (flats, offices, university buildings, hospitals) are no longer routed through unless they're tagged public, have a street name, or are confirmed against the city's list. In Lyon this removes the Université Lyon 1 campus corridors and about 150 private-looking passages.
 - Claims checked against the code: the sample routes are regenerated, the per-mode examples re-measured, the site size and the `pmtiles` checksum described as they are, and the package versions match the last release.
+- `npm run determinism` checks that every planner gives the same answer in Safari (JavaScriptCore), Chromium and Node (V8), so a shared link shows the same walk in any browser. All 388 requests match.
 - Documentation rewritten as project documentation; working notes no longer live in the repository.
 
 ### Fixed
