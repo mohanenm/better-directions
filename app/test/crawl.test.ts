@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { Graph } from "../src/graph/graph";
-import { CRAWL_THEMES, eveningNote, MAX_STOPS, planCrawl } from "../src/modes/crawl";
+import { CRAWL_THEMES, eveningNote, lastLegText, MAX_STOPS, planCrawl } from "../src/modes/crawl";
 import { FeatureIndex } from "../src/modes/features";
 import { Router } from "../src/router/astar";
 import { NodeIndex } from "../src/router/snap";
@@ -28,8 +28,15 @@ describe("crawls on Lyon", () => {
         expect(new Set(c.stops.map((s) => s.index)).size).toBe(c.stops.length);
         for (const s of c.stops) expect(s.theme).toBe(theme);
         for (const s of c.stops) expect(c.route.nodes).toContain(lyon.tail(s.dirEdge));
+        expect(c.summary.endsWith(`m.${lastLegText(c.legSeconds.at(-1)!, end === null)}`)).toBe(true);
       }
     }
+  });
+
+  it("says how long the walk after the last stop is, and nothing when there isn't one", () => {
+    expect(lastLegText(12.5 * 60, true)).toBe(" Walk back from the last stop: 13 min.");
+    expect(lastLegText(40, false)).toBe(" Walk from the last stop to the end: 1 min.");
+    expect(lastLegText(0, true)).toBe("");
   });
 
   it("caps drinking crawls, adds the drinking note, and keeps walks between bars short", () => {
