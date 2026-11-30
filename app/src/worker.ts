@@ -8,7 +8,7 @@ import { Graph } from "./graph/graph";
 import { TileSource, type Loaded } from "./graph/tiled-source";
 import { WHOLE_FILE, type TiledBase } from "./graph/tiles";
 import { FeatureIndex } from "./modes/features";
-import { handle, prepareRequest, SpellError } from "./requests";
+import { handle, PlaceError, prepareRequest, SpellError } from "./requests";
 import { Router } from "./router/astar";
 import { NodeIndex } from "./router/snap";
 import type { FromWorker, ToWorker } from "./ui/protocol";
@@ -66,7 +66,13 @@ self.addEventListener("message", (event: MessageEvent<ToWorker>) => {
     .then((loaded) => post(handle(loaded, msg)))
     .catch((err: unknown) => {
       const suggestion = err instanceof SpellError ? err.suggestion : undefined;
-      post({ type: "error", id: msg.id, message: err instanceof Error ? err.message : String(err), ...(suggestion ? { suggestion } : {}) });
+      post({
+        type: "error",
+        id: msg.id,
+        message: err instanceof Error ? err.message : String(err),
+        ...(suggestion ? { suggestion } : {}),
+        ...(err instanceof PlaceError ? { about: "places" as const } : {}),
+      });
     });
 });
 

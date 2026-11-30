@@ -285,7 +285,7 @@ function routeLegs(router: Router, model: CostModel, points: number[], capSecond
 }
 
 function crawlName(theme: CrawlTheme, stops: number, loop: boolean): string {
-  if (theme === "art") return loop ? "Art, in a Loop" : `${stops} Artworks, Roughly in Order`;
-  if (theme === "pub") return loop ? "Round and Round" : `${stops} Pubs, One Direction`;
-  return loop ? "The Wine Loop" : `${stops} Glasses, Spread Out`;
+  if (theme === "art") return loop ? "Art, in a loop" : `${stops} artworks, roughly in order`;
+  if (theme === "pub") return loop ? "Round and round" : `${stops} pubs, one direction`;
+  return loop ? "The wine loop" : `${stops} glasses, spread out`;
 }

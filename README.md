@@ -7,7 +7,7 @@ A walking router that takes the long way round on purpose, for Lyon, Washington 
 
 **For fun.** Use common sense, follow signs and local rules, and don't follow it anywhere that looks unsafe or closed.
 
-It's a static site with no server, accounts or tracking. Routes are planned on your phone, and each area is a separate download, fetched only when you pick it. "Nearest to me" picks the closest area on your device.
+It's a static site with no server, accounts or tracking. Routes are planned on your phone, and each area is a separate download, fetched only when you pick it. "Use nearest area" picks the closest area on your device.
 
 ![A Stairs route from the cathedral in Vieux Lyon up to Fourvière, with the normal route dashed](docs/images/route.jpg)
 
@@ -58,7 +58,7 @@ The build is also stricter than the rules above in places. It excludes escalator
 
 The page talks to no one but its own site: tiles, fonts, data and code are all self-hosted, and a strict Content-Security-Policy enforces it. There are no cookies, no storage and no analytics.
 
-A word you spell stays on your device unless you choose to put it in a link. Your location is used only if you tap "Start at my location" or "Nearest to me". It stays on your device, and it's snapped to the nearest path before it goes into a link. Shared links and images do show your start and end points; the page says so next to the share buttons.
+A word you spell stays on your device unless you choose to put it in a link. Your location is used only if you tap "Start at my location" or "Use nearest area". It stays on your device, and it's snapped to the nearest path before it goes into a link. Shared links and images do show your start and end points; the page says so next to the share buttons.
 
 ## What's unusual about it
 

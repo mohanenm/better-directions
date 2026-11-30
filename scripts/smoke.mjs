@@ -47,7 +47,7 @@ const CASES = [
     query: "?area=dc&from=-77.04340,38.90960&to=-77.02970,38.90960&fromName=Dupont%20Circle&toName=Logan%20Circle&mode=no-right" },
   { name: "phone-dark", width: 390, height: 844, mobile: true, dark: true, keyboard: true,
     query: "" },
-  { name: "dark-switch", width: 1280, height: 800, mobile: false, theme: true,
+  { name: "system-dark", width: 1280, height: 800, mobile: false, theme: true,
     query: "?area=chicago&from=-87.64030,41.87890&to=-87.62330,41.88270&fromName=Union%20Station&toName=Cloud%20Gate&mode=stairs" },
   { name: "no-elevation", width: 390, height: 844, mobile: true, noTerrain: true,
     query: "?area=copenhagen&from=12.56830,55.67610&to=12.58780,55.69260&fromName=R%C3%A5dhuspladsen&toName=%C3%98sterport&mode=parks" },
@@ -85,6 +85,8 @@ function findBrowser() {
 }
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+/** The error on show: next to a field, or in the status line when it isn't about one. */
+const SHOWN_ERROR = "(document.querySelector('.field-error:not([hidden])') ?? document.querySelector('#status.error'))";
 const server = process.env.SERVE ? spawn(process.execPath, [join(import.meta.dirname, "serve-gz.mjs"), process.env.SERVE], { stdio: "inherit" }) : null;
 // If the server can't start (say the port's taken by an old one serving an old build), stop.
 server?.on("exit", (code) => { if (code) { console.log(`FAILED: the server for ${process.env.SERVE} exited (${code})`); process.exit(1); } });
@@ -217,7 +219,7 @@ async function runCase(c) {
     for (let i = 0; i < 120; i++) {
       await sleep(250);
       status = (await evaluate("(document.getElementById('announcer')?.textContent || document.getElementById('status')?.textContent) ?? ''")) ?? "";
-      if (c.expectError ? await evaluate("document.getElementById('status').classList.contains('error')") : wantRoute ? READY.test(status) : /^(Pick a start|Start set)/.test(status)) return;
+      if (c.expectError ? await evaluate(SHOWN_ERROR + " !== null") : wantRoute ? READY.test(status) : /^(Pick a start|Start set)/.test(status)) return;
     }
     problems.push(`timed out after 30 s waiting for ${c.expectError ? "an error" : wantRoute ? "a route" : "the page to load"} (status: ${status.slice(0, 80)})`);
   };
@@ -254,14 +256,13 @@ async function runCase(c) {
     if (!via || listed !== 1) problems.push(`park stop: link via=${via}, ${listed} stops listed`);
   }
   if (c.theme) {
-    // Switch to dark with a route on the map: the page, the basemap and the route all follow,
-    // and the route is still drawn. The share image is a snapshot of the map, so sample it.
-    const before = await evaluate("document.getElementById('theme-toggle').getAttribute('aria-pressed')");
-    await evaluate("document.getElementById('theme-toggle').click()");
+    // The system turns dark with a route on the map: the page, the basemap and the route all
+    // follow, and the route is still drawn. The share image is a snapshot of the map, so sample it.
+    const before = await evaluate("getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()");
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-color-scheme", value: "dark" }] });
     await sleep(2500);
-    const after = JSON.parse(await evaluate(`JSON.stringify({ pressed: document.getElementById('theme-toggle').getAttribute('aria-pressed'),
-      theme: document.documentElement.dataset.theme, paper: getComputedStyle(document.documentElement).getPropertyValue('--paper').trim() })`));
-    if (before !== "false" || after.pressed !== "true" || after.theme !== "dark" || after.paper !== "#121826") problems.push(`theme: switch didn't turn dark (${before} -> ${JSON.stringify(after)})`);
+    const after = await evaluate("getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()");
+    if (!/^#fff(fff)?$/.test(before) || after !== "#121826") problems.push(`theme: the page didn't follow the system to dark (${before} -> ${after})`);
     await evaluate("document.getElementById('make-image').click()");
     const ready = await waitFor("the share image", "!document.getElementById('share-image').hidden && document.getElementById('share-preview').naturalWidth > 0", 40);
     const seen = JSON.parse(await evaluate(`JSON.stringify((() => {
@@ -290,17 +291,20 @@ async function runCase(c) {
     if (keys[2] !== "no-right") problems.push(`rapid modes: link mode is ${keys[2]}, not the last one clicked`);
   }
   if (c.expectError) {
-    // The error must be on screen, not below the sections or under the sheet.
+    // The error must be on screen, not below the sections or under the sheet, and (for the start
+    // and end being the same spot) next to the start and end fields.
     const seen = JSON.parse(await evaluate(`JSON.stringify((() => {
-      const s = document.getElementById('status'); const b = s.getBoundingClientRect();
+      const s = ${SHOWN_ERROR}; if (!s) return { error: false };
+      const b = s.getBoundingClientRect();
       const at = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
-      return { error: s.classList.contains('error'), text: s.textContent, onScreen: b.top >= 0 && b.bottom <= innerHeight && b.height > 0, uncovered: !!at && s.contains(at) };
+      return { error: true, text: s.textContent, onScreen: b.top >= 0 && b.bottom <= innerHeight && b.height > 0, uncovered: !!at && s.contains(at),
+        nextToFields: s.previousElementSibling?.id === 'route-inputs' };
     })())`));
-    if (!seen.error || !seen.onScreen || !seen.uncovered) problems.push(`error not visible: ${JSON.stringify(seen)}`);
+    if (!seen.error || !seen.onScreen || !seen.uncovered || !seen.nextToFields) problems.push(`error not visible next to its fields: ${JSON.stringify(seen)}`);
   }
   if (c.longWalk) {
     const seen = JSON.parse(await evaluate("JSON.stringify({ title: document.getElementById('route-name').textContent, same: !document.getElementById('same-box').hidden, chips: !document.getElementById('mode-chips').hidden, finish: document.body.textContent.includes('of walking: set off now') })"));
-    if (seen.title === "Just the Normal Route" || seen.same || !seen.chips || !seen.finish) problems.push(`long walk: no detour or no finish time (${JSON.stringify(seen)})`);
+    if (seen.title === "Just the normal route" || seen.same || !seen.chips || !seen.finish) problems.push(`long walk: no detour or no finish time (${JSON.stringify(seen)})`);
   }
   if (c.noLimit) {
     const seen = JSON.parse(await evaluate("JSON.stringify({ ticked: document.getElementById('no-limit').checked, link: location.search.includes('nolimit=1') })"));

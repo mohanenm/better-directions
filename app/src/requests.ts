@@ -92,7 +92,7 @@ function parkPins(l: Loaded, route: Route): Pin[] {
 
 function snap(l: Loaded, point: [number, number], what: string): number {
   const n = l.index.nearest(point as LonLat);
-  if (n === null) throw new Error(tooFarMessage(point, what));
+  if (n === null) throw new PlaceError(tooFarMessage(point, what));
   return n;
 }
 
@@ -115,7 +115,7 @@ export function plan(l: Loaded, req: PlanRequest): FromWorker {
   const goal = snap(l, req.to, "end");
   const stops = req.stops.slice(0, MAX_STOPS).map((p, i) => snap(l, p, `stop ${i + 1}`));
   const points = [start, ...stops, goal].filter((n, i, all) => i === 0 || n !== all[i - 1]);
-  if (points.length < 2) throw new Error("Start and end are the same spot. Pick somewhere further away.");
+  if (points.length < 2) throw new PlaceError("Start and end are the same spot. Pick somewhere further away.");
   const p = planModeVia(router, fi, points, req.mode, req.seed, req.noLimit);
   if (!p) throw new Error("No walking route found between those points.");
   const sameAsNormal = sameAsNormalReason(p);
@@ -271,6 +271,9 @@ export function crawl(l: Loaded, req: CrawlRequest): FromWorker {
 
 /** Below this likeness a drawing or word isn't recognisable, so it's refused rather than shown. */
 const MIN_RECOGNISABLE = 20;
+
+/** An error about the chosen start, end or stops, which the page shows next to those fields. */
+export class PlaceError extends Error {}
 
 export class SpellError extends Error {
   constructor(message: string, readonly suggestion?: string) {

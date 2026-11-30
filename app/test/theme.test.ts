@@ -1,19 +1,18 @@
-/** The light and dark palettes: the dark one is written twice in style.css, and both must read well. */
+/** The light and dark palettes in style.css: both must read well. */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const css = readFileSync(new URL("../src/style.css", import.meta.url), "utf8");
 
-function block(selector: string): Record<string, string> {
-  const start = css.indexOf(`${selector} {`);
+function block(selector: string, from = 0): Record<string, string> {
+  const start = css.indexOf(`${selector} {`, from);
   expect(start, selector).toBeGreaterThanOrEqual(0);
   const body = css.slice(start, css.indexOf("}", start));
   return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()]));
 }
 
-const light: Record<string, string> = { ...block(':root, [data-theme="light"]'), white: "#ffffff" };
-const dark: Record<string, string> = { ...block(':root[data-theme="dark"]'), white: "#ffffff" };
-const systemDark = block(':root:not([data-theme="light"])');
+const light: Record<string, string> = { ...block(":root"), white: "#ffffff" };
+const dark: Record<string, string> = { ...block(":root", css.indexOf("@media (prefers-color-scheme: dark)")), white: "#ffffff" };
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
@@ -43,10 +42,6 @@ const PAIRS: [string, string, number][] = [
 ];
 
 describe("palettes", () => {
-  it("writes the dark palette the same way for the switch and for the system setting", () => {
-    expect({ ...systemDark, white: "#ffffff" }).toEqual(dark);
-  });
-
   it("defines the same colours in light and dark", () => {
     expect(Object.keys(dark).sort()).toEqual(Object.keys(light).sort());
   });

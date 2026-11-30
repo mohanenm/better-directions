@@ -167,5 +167,6 @@ export type FromWorker =
   | { type: "art"; id: number; result: ArtResultMsg }
   | { type: "tour"; id: number; result: TourResult }
   | { type: "spell"; id: number; result: SpellResultMsg }
-  | { type: "error"; id: number; message: string; suggestion?: string }
+  /** `about: "places"` when the error is about the start, end or stops rather than the other choices. */
+  | { type: "error"; id: number; message: string; suggestion?: string; about?: "places" }
   | { type: "fatal"; message: string };

@@ -28,7 +28,7 @@ export function attachCombo(input: HTMLInputElement, list: HTMLUListElement, pla
       li.className = "empty";
       li.setAttribute("role", "option");
       li.setAttribute("aria-disabled", "true");
-      li.textContent = "No matching places. You can tap the map instead.";
+      li.textContent = "No matching places. You can choose a spot on the map instead.";
       list.replaceChildren(li);
       list.hidden = false;
       input.setAttribute("aria-expanded", "true");

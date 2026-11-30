@@ -131,7 +131,7 @@ export function finishNote(seconds: number, now = new Date()): string | null {
 
 /** The card's title: the route's own name, unless it's really just the normal route. */
 export function planTitle(r: PlanResult): string {
-  return r.sameAsNormal && r.sameAsNormal !== "already" ? "Just the Normal Route" : r.name;
+  return r.sameAsNormal && r.sameAsNormal !== "already" ? "Just the normal route" : r.name;
 }
 
 export function renderResult(r: PlanResult, onStep: (at: [number, number]) => void): void {
@@ -139,7 +139,7 @@ export function renderResult(r: PlanResult, onStep: (at: [number, number]) => vo
   const info = [
     ...(!same && r.missingFeature ? [`This route doesn't pass any ${r.missingFeature}: there are none within reach, so it's just a different way round.`] : []),
     ...(r.strategy === "via-stops" ? ["Goes through the stops you picked, in order. The normal route goes through them too."] : []),
-    ...(r.pins.some((p) => p.kind === "park") ? [`Tap a green park pin on the map to add it as a stop (up to ${MAX_LINK_STOPS}).`] : []),
+    ...(r.pins.some((p) => p.kind === "park") ? [`Choose a green park pin on the map to add it as a stop (up to ${MAX_LINK_STOPS}).`] : []),
   ];
   const finish = finishNote(r.betterStats.timeS);
   renderCard(planTitle(r), r.summary, statItems(r), r.betterStats, info, finish ? [finish] : [], r.steps, ["Better route", "Normal route"], onStep);

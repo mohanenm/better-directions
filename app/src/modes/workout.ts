@@ -126,8 +126,8 @@ export function planWorkout(router: Router, fi: FeatureIndex, start: number, min
 }
 
 function workoutName(stats: CostOfFun, focus: WorkoutFocus, minutes: number): string {
-  if (focus === "stairs" && stats.stepsUp >= 300) return `${stats.stepsUp} Steps, Then Home`;
-  if (focus === "stairs") return `The ${minutes}-Minute Stair Loop`;
-  if (focus === "hills") return stats.climbM >= 80 ? "Hill Repeats, Roughly" : `The ${minutes}-Minute Hill Loop`;
-  return "Up, Down, Repeat";
+  if (focus === "stairs" && stats.stepsUp >= 300) return `${stats.stepsUp} steps, then home`;
+  if (focus === "stairs") return `The ${minutes}-minute stair loop`;
+  if (focus === "hills") return stats.climbM >= 80 ? "Hill repeats, roughly" : `The ${minutes}-minute hill loop`;
+  return "Up, down, repeat";
 }
