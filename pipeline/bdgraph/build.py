@@ -216,11 +216,40 @@ def _on_other_level(tags: dict[str, str]) -> bool:
     return tags.get("bridge") not in (None, "no") or tags.get("tunnel") not in (None, "no")
 
 
+# The area tags restricted_area_exclusion reads, kept with each restricted area's outline.
+RESTRICTED_KEYS = (
+    "landuse", "military", "access", "amenity", "power", "plant:source", "generator:source",
+    "location", safety.CLOSED_SITE,
+)  # fmt: skip
+
+
+def _solar_ground(
+    sites: list[tuple[list[Polygon], dict[str, str]]], under: list[Polygon]
+) -> list[tuple[list[Polygon], dict[str, str]]]:
+    """Solar plants that may be canopies, as restricted areas. An outline whose middle lies on a
+    mapped car park or under a mapped open-sided roof is marked as a canopy (so it's open unless
+    its access says otherwise); the rest are closed ground like any power plant."""
+    out = []
+    for rings, tags in sites:
+        over, rest = [], []
+        for ring in rings:
+            xs = [p[0] for p in ring.outer[:-1]]
+            ys = [p[1] for p in ring.outer[:-1]]
+            middle = (sum(xs) / len(xs), sum(ys) / len(ys))
+            (over if any(area.contains(middle) for area in under) else rest).append(ring)
+        for group, extra in ((over, {safety.CANOPY: "yes"}), (rest, {})):
+            if group and safety.is_restricted_area({**tags, **extra}):
+                out.append((group, {**tags, **extra}))
+    return out
+
+
 def read_osm(
     path: Path, proj: LocalProjection, closed: frozenset[tuple[str, int]] = frozenset()
 ) -> OsmData:
     data = OsmData()
     found_closed: set[tuple[str, int]] = set()
+    sheltered_areas: list[Polygon] = []  # car parks and open-sided roofs
+    solar_sites: list[tuple[list[Polygon], dict[str, str]]] = []
 
     # Pass 1: areas.
     area_filter = osmium.filter.KeyFilter(
@@ -255,16 +284,24 @@ def read_osm(
                     lat = sum(y for _, y in pts) / len(pts)
                     data.pois.append(Poi(poi[0], poi[1], lon, lat, tags.get("opening_hours")))
                 break
-        if safety.is_restricted_area(tags):
+        solar = tags.get("power") in safety.POWER_SITES and safety.is_solar_canopy(
+            {**tags, safety.CANOPY: "yes"}
+        )
+        # Car parks and open-sided roofs: a solar plant over one is a canopy (see _solar_ground).
+        sheltered = tags.get("amenity") == "parking" or tags.get("building") in ("roof", "carport")
+        if sheltered or solar or safety.is_restricted_area(tags):
             rings = []
             for outer in obj.outer_rings():
                 ring = [proj(n.lon, n.lat) for n in outer]
                 holes = [[proj(n.lon, n.lat) for n in inner] for inner in obj.inner_rings(outer)]
                 if len(ring) >= 4:
                     rings.append(Polygon.from_rings(ring, holes))
-            keys = ("landuse", "military", "access", "amenity", "power", safety.CLOSED_SITE)
-            keep = {k: tags[k] for k in keys if k in tags}
-            if rings:
+            if sheltered:
+                sheltered_areas += rings
+            keep = {k: tags[k] for k in RESTRICTED_KEYS if k in tags}
+            if rings and solar:
+                solar_sites.append((rings, keep))
+            elif rings and safety.is_restricted_area(tags):
                 data.restricted.append((rings, keep))
         kind = _area_kind(tags)
         if kind is None:
@@ -289,6 +326,7 @@ def read_osm(
                 )
             )
     data.areas.sort(key=lambda a: (a.osm_type, a.osm_id))
+    data.restricted += _solar_ground(solar_sites, sheltered_areas)
     if missing := sorted(closed - found_closed):
         raise ValueError(f"closed_areas not found as areas in {path.name}: {missing}")
 

@@ -9,8 +9,8 @@
 | Downloaded | 2026-11-25 |
 | Region file md5 | `42b1f5c1cf4c40fb049586edbc8bca69` |
 | Crop bbox (W,S,E,N) | -123.045, 45.262, -122.99, 45.297 |
-| Cropped file sha256 | `229c26a8fa4916d947429c7825c72ab8d692f937909b8c7821e2a0f089d60e22` |
-| Cropped contents | 19357 nodes in bbox, 3102 ways, 0 area relations (plus referenced objects) |
+| Cropped file sha256 | `f9bb8aac4e7246e8aa276497296c8f43e0845ce69c6dbcd8a055bf6510a092ef` |
+| Cropped contents | 19357 nodes in bbox, 3102 ways, 1 area relations (plus referenced objects) |
 | Licence | ODbL 1.0: https://opendatacommons.org/licenses/odbl/1-0/ |
 | Attribution | © OpenStreetMap contributors |
 

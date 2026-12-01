@@ -247,14 +247,26 @@ def passage_exclusion(
 
 
 # Ground the public can't enter. Military land is never walked, whatever its paths say. Prisons,
-# construction sites, power plants and substations, and areas whose access isn't open to the
-# public (private, no, permit, military, ...) only allow ways that are explicitly public. School
-# grounds and golf courses are left walkable, deliberately.
+# construction sites, power plants and substations (but not solar panels on a roof or over a car
+# park), and areas whose access isn't open to the public (private, no, permit, military, ...) only
+# allow ways that are explicitly public. School grounds and golf courses are left walkable,
+# deliberately.
 WAY_PUBLIC_ACCESS = frozenset({"yes", "permissive"})
 WAY_PUBLIC_FOOT = frozenset({"yes", "designated", "permissive"})
 POWER_SITES = frozenset({"plant", "substation"})
 # Set by the build on areas a city config lists as closed (see City.closed_areas); never in OSM.
 CLOSED_SITE = "bd:closed"
+# Solar panels on a roof or over a car park are a canopy, not fenced ground: the car park, bus bays
+# and paths underneath stay open (their own access tags still apply). The build sets this tag on a
+# solar plant's outline that lies on a mapped car park or under a mapped open-sided roof
+# (building=roof or carport); never in OSM.
+CANOPY = "bd:canopy"
+ROOF_LOCATIONS = frozenset({"roof", "rooftop"})
+
+
+def is_solar_canopy(tags: Tags) -> bool:
+    solar = tags.get("plant:source") == "solar" or tags.get("generator:source") == "solar"
+    return solar and (tags.get("location") in ROOF_LOCATIONS or tags.get(CANOPY) == "yes")
 
 
 def is_military_area(tags: Tags) -> bool:
@@ -271,7 +283,7 @@ def restricted_kind(tags: Tags) -> str | None:
         return "prison_area"
     if tags.get("landuse") == "construction":
         return "construction_area"
-    if tags.get("power") in POWER_SITES:
+    if tags.get("power") in POWER_SITES and not is_solar_canopy(tags):
         return "power_area"
     if any(v not in ACCESS_OK for v in tag_values(tags, "access")):
         return "restricted_area"

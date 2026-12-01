@@ -13,7 +13,7 @@ These rules are hard-coded, and no mode or setting can change them. The test ora
 
 ## Ground the public can't enter
 
-Never on military land at all. Prisons, construction sites, power plants and substations, areas with restricted access, and closed sites listed by hand where OpenStreetMap doesn't say so (such as the NIH campus) are crossed only on paths that are explicitly public. School grounds and golf courses are left open.
+Never on military land at all. Prisons, construction sites, power plants and substations (but not solar panels on a roof, or over a mapped car park or open-sided roof, which leave the ground open), areas with restricted access, and closed sites listed by hand where OpenStreetMap doesn't say so (such as the NIH campus) are crossed only on paths that are explicitly public. School grounds and golf courses are left open.
 
 ## Busy roads
 
