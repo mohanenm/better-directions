@@ -1,17 +1,17 @@
 {
   "city": "chicago",
   "graph": {
-    "nodes": 185788,
-    "edges": 260875,
-    "ways": 95296,
-    "length_km": 7220.7,
-    "bytes": 12400720,
-    "gzip_bytes": 3270795
+    "nodes": 185769,
+    "edges": 260846,
+    "ways": 95282,
+    "length_km": 7219.8,
+    "bytes": 12399232,
+    "gzip_bytes": 3271062
   },
   "connectivity": {
-    "nodes_before": 191399,
-    "nodes_kept": 185788,
-    "node_share": 0.9707,
+    "nodes_before": 191401,
+    "nodes_kept": 185769,
+    "node_share": 0.9706,
     "length_share": 0.9811
   },
   "terrain": {
@@ -23,11 +23,11 @@
   },
   "edges_by_highway": {
     "footway": {
-      "edges": 164213,
-      "km": 3951.6
+      "edges": 164188,
+      "km": 3950.8
     },
     "service": {
-      "edges": 43391,
+      "edges": 43390,
       "km": 1519.5
     },
     "residential": {
@@ -43,12 +43,12 @@
       "km": 105.2
     },
     "pedestrian": {
-      "edges": 2977,
+      "edges": 2976,
       "km": 81.8
     },
     "path": {
       "edges": 1532,
-      "km": 63.5
+      "km": 63.4
     },
     "unclassified": {
       "edges": 1388,
@@ -63,11 +63,11 @@
       "km": 32.0
     },
     "steps": {
-      "edges": 1488,
+      "edges": 1487,
       "km": 9.0
     },
     "corridor": {
-      "edges": 388,
+      "edges": 387,
       "km": 6.6
     },
     "living_street": {
@@ -101,52 +101,52 @@
       "km": 11.51
     },
     "corridor": {
-      "edges": 388,
-      "km": 6.63
+      "edges": 387,
+      "km": 6.62
     },
     "covered": {
       "edges": 954,
       "km": 15.68
     },
     "through_building": {
-      "edges": 989,
-      "km": 12.23
+      "edges": 988,
+      "km": 12.22
     },
     "under_building": {
       "edges": 116,
       "km": 3.4
     },
     "may_close": {
-      "edges": 9908,
-      "km": 291.41
+      "edges": 9896,
+      "km": 291.19
     },
     "steps": {
-      "edges": 1488,
-      "km": 9.05
+      "edges": 1487,
+      "km": 9.04
     },
     "park_path": {
-      "edges": 17821,
-      "km": 539.86
+      "edges": 17806,
+      "km": 539.58
     },
     "unpaved": {
-      "edges": 703,
-      "km": 35.92
+      "edges": 700,
+      "km": 35.83
     },
     "lit": {
-      "edges": 8829,
-      "km": 260.58
+      "edges": 8828,
+      "km": 260.57
     },
     "informal": {
-      "edges": 317,
-      "km": 15.6
+      "edges": 316,
+      "km": 15.55
     }
   },
   "steps": {
-    "total_steps": 28707,
-    "estimated_edges": 1247
+    "total_steps": 28680,
+    "estimated_edges": 1246
   },
   "distinct": {
-    "parks_on_paths": 336,
+    "parks_on_paths": 335,
     "buildings_passed_through": 181,
     "venues": {
       "mall": 7,
@@ -188,7 +188,8 @@
       "walkable": 100796
     },
     "segments_dropped": {
-      "construction_area": 133,
+      "construction_area": 129,
+      "fence_crossing_geometry": 26,
       "military_area": 15,
       "node:barrier_no_opening": 3748,
       "node:fast_road_unmarked_crossing": 200,
@@ -213,6 +214,16 @@
         571558716,
         571638910,
         571638911
+      ],
+      "fence_crossing_geometry": [
+        32008058,
+        235492395,
+        351464767,
+        784270039,
+        784806798,
+        816374043,
+        831406180,
+        843815952
       ],
       "military_area": [
         1323726176,

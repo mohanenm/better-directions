@@ -1,17 +1,17 @@
 {
   "city": "richmond",
   "graph": {
-    "nodes": 59060,
-    "edges": 82994,
-    "ways": 34422,
-    "length_km": 2753.0,
-    "bytes": 4131728,
-    "gzip_bytes": 1189443
+    "nodes": 59062,
+    "edges": 82992,
+    "ways": 34420,
+    "length_km": 2752.6,
+    "bytes": 4131552,
+    "gzip_bytes": 1189455
   },
   "connectivity": {
-    "nodes_before": 60885,
-    "nodes_kept": 59060,
-    "node_share": 0.97,
+    "nodes_before": 60895,
+    "nodes_kept": 59062,
+    "node_share": 0.9699,
     "length_share": 0.9782
   },
   "terrain": {
@@ -23,8 +23,8 @@
   },
   "edges_by_highway": {
     "footway": {
-      "edges": 43020,
-      "km": 1079.4
+      "edges": 43021,
+      "km": 1079.2
     },
     "residential": {
       "edges": 14228,
@@ -47,8 +47,8 @@
       "km": 65.9
     },
     "path": {
-      "edges": 765,
-      "km": 56.0
+      "edges": 762,
+      "km": 55.8
     },
     "cycleway": {
       "edges": 199,
@@ -109,8 +109,8 @@
       "km": 1.95
     },
     "may_close": {
-      "edges": 1308,
-      "km": 63.82
+      "edges": 1307,
+      "km": 63.8
     },
     "steps": {
       "edges": 417,
@@ -118,19 +118,19 @@
     },
     "park_path": {
       "edges": 3541,
-      "km": 160.85
+      "km": 160.68
     },
     "unpaved": {
-      "edges": 1728,
-      "km": 109.09
+      "edges": 1729,
+      "km": 108.83
     },
     "lit": {
       "edges": 1944,
       "km": 57.92
     },
     "informal": {
-      "edges": 312,
-      "km": 16.68
+      "edges": 313,
+      "km": 16.67
     }
   },
   "steps": {
@@ -174,6 +174,7 @@
     },
     "segments_dropped": {
       "construction_area": 493,
+      "fence_crossing_geometry": 15,
       "military_area": 9,
       "node:barrier_no_opening": 75,
       "node:fast_road_unmarked_crossing": 236,
@@ -197,6 +198,14 @@
         502095252,
         750369784,
         751462321
+      ],
+      "fence_crossing_geometry": [
+        76167341,
+        167824988,
+        287344575,
+        356063341,
+        755753937,
+        1414496825
       ],
       "military_area": [
         576530039,

@@ -1,16 +1,16 @@
 {
   "city": "silver-spring",
   "graph": {
-    "nodes": 36982,
+    "nodes": 36983,
     "edges": 49573,
     "ways": 21664,
     "length_km": 2031.7,
-    "bytes": 2655176,
-    "gzip_bytes": 859017
+    "bytes": 2655184,
+    "gzip_bytes": 859041
   },
   "connectivity": {
-    "nodes_before": 37988,
-    "nodes_kept": 36982,
+    "nodes_before": 37989,
+    "nodes_kept": 36983,
     "node_share": 0.9735,
     "length_share": 0.9804
   },
@@ -117,16 +117,16 @@
       "km": 0.5
     },
     "may_close": {
-      "edges": 342,
-      "km": 9.42
+      "edges": 341,
+      "km": 9.41
     },
     "steps": {
       "edges": 372,
       "km": 3.37
     },
     "park_path": {
-      "edges": 1284,
-      "km": 38.38
+      "edges": 1283,
+      "km": 38.37
     },
     "unpaved": {
       "edges": 491,
@@ -186,6 +186,7 @@
     "segments_dropped": {
       "closed_site": 874,
       "construction_area": 212,
+      "fence_crossing_geometry": 3,
       "military_area": 292,
       "node:barrier_no_opening": 84,
       "node:fast_road_unmarked_crossing": 183,
@@ -197,7 +198,7 @@
       "passage_not_public": 80,
       "power_area": 34,
       "railway_crossing_geometry": 88,
-      "restricted_area": 955,
+      "restricted_area": 954,
       "through_building_unmapped": 83
     },
     "dropped_examples": {
@@ -220,6 +221,11 @@
         291918149,
         291918151,
         564817562
+      ],
+      "fence_crossing_geometry": [
+        465546345,
+        848924157,
+        1109137819
       ],
       "military_area": [
         45298380,

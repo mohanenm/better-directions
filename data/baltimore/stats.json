@@ -1,18 +1,18 @@
 {
   "city": "baltimore",
   "graph": {
-    "nodes": 72602,
-    "edges": 100823,
-    "ways": 42849,
-    "length_km": 2951.0,
-    "bytes": 5077300,
-    "gzip_bytes": 1429870
+    "nodes": 72527,
+    "edges": 100723,
+    "ways": 42804,
+    "length_km": 2946.2,
+    "bytes": 5070656,
+    "gzip_bytes": 1429427
   },
   "connectivity": {
-    "nodes_before": 74130,
-    "nodes_kept": 72602,
-    "node_share": 0.9794,
-    "length_share": 0.9775
+    "nodes_before": 74141,
+    "nodes_kept": 72527,
+    "node_share": 0.9782,
+    "length_share": 0.9761
   },
   "terrain": {
     "source": "Elevation: USGS 3DEP",
@@ -23,12 +23,12 @@
   },
   "edges_by_highway": {
     "footway": {
-      "edges": 50911,
-      "km": 1141.5
+      "edges": 50839,
+      "km": 1138.9
     },
     "service": {
-      "edges": 21561,
-      "km": 804.7
+      "edges": 21552,
+      "km": 804.4
     },
     "residential": {
       "edges": 14792,
@@ -47,11 +47,11 @@
       "km": 80.1
     },
     "path": {
-      "edges": 1517,
-      "km": 55.4
+      "edges": 1501,
+      "km": 53.6
     },
     "cycleway": {
-      "edges": 1016,
+      "edges": 1015,
       "km": 48.0
     },
     "unclassified": {
@@ -60,7 +60,7 @@
     },
     "pedestrian": {
       "edges": 854,
-      "km": 21.0
+      "km": 20.8
     },
     "primary_link": {
       "edges": 115,
@@ -71,8 +71,8 @@
       "km": 3.1
     },
     "steps": {
-      "edges": 493,
-      "km": 3.0
+      "edges": 491,
+      "km": 2.9
     },
     "secondary_link": {
       "edges": 56,
@@ -97,8 +97,8 @@
   },
   "features": {
     "building_passage": {
-      "edges": 44,
-      "km": 1.26
+      "edges": 42,
+      "km": 1.24
     },
     "corridor": {
       "edges": 12,
@@ -117,24 +117,24 @@
       "km": 1.29
     },
     "may_close": {
-      "edges": 446,
-      "km": 23.35
+      "edges": 445,
+      "km": 23.17
     },
     "steps": {
-      "edges": 493,
+      "edges": 491,
       "km": 2.95
     },
     "park_path": {
-      "edges": 4791,
-      "km": 185.24
+      "edges": 4787,
+      "km": 184.89
     },
     "unpaved": {
-      "edges": 270,
-      "km": 12.42
+      "edges": 266,
+      "km": 12.32
     },
     "lit": {
       "edges": 8352,
-      "km": 129.59
+      "km": 129.49
     },
     "informal": {
       "edges": 199,
@@ -142,8 +142,8 @@
     }
   },
   "steps": {
-    "total_steps": 7861,
-    "estimated_edges": 244
+    "total_steps": 7849,
+    "estimated_edges": 243
   },
   "distinct": {
     "parks_on_paths": 196,
@@ -153,7 +153,7 @@
       "station": 3
     },
     "stops": {
-      "artwork": 258,
+      "artwork": 256,
       "bakery": 32,
       "bar": 131,
       "brewery": 9,
@@ -186,7 +186,8 @@
       "walkable": 44402
     },
     "segments_dropped": {
-      "construction_area": 117,
+      "construction_area": 116,
+      "fence_crossing_geometry": 21,
       "military_area": 11,
       "node:barrier_no_opening": 186,
       "node:fast_road_unmarked_crossing": 108,
@@ -211,6 +212,16 @@
         374846526,
         374846527,
         455599987
+      ],
+      "fence_crossing_geometry": [
+        837299575,
+        997815475,
+        997815477,
+        997964286,
+        997964291,
+        997964294,
+        1070086927,
+        1137454615
       ],
       "military_area": [
         255161517,

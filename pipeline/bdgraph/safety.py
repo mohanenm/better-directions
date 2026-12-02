@@ -422,6 +422,21 @@ BARRIER_OPENINGS = frozenset(
 )
 CROSSING_HIGHWAY_NODES = frozenset({"crossing", "traffic_signals"})
 
+# Fence crossings drawn without a shared node (a geometry check in the build). A footpath that
+# crosses one of these barriers is dropped unless the barrier has a gate near the crossing or ends
+# just short of it. Retaining walls, guard rails and ditches usually run beside a path rather than
+# across it; roads and service roads that cross a fence nearly always have a gate the map lacks.
+CROSSING_BARRIERS = frozenset({"fence", "wall", "city_wall", "hedge"})
+FENCE_RULE_PATHS = frozenset(
+    {"footway", "path", "steps", "track", "bridleway", "cycleway", "pedestrian", "corridor"}
+)
+FENCE_GATE_M = 10.0  # a gate or entrance on the barrier this close to the crossing lets it through
+FENCE_END_M = 3.0  # a barrier ending this close to the crossing is a drawing slip, not a block
+# A bridge this close to the crossing means the barrier is probably the bridge's railing or an
+# embankment wall drawn without a bridge tag, and the path passes underneath. Paths tagged
+# covered=yes are passing under something too, and are left alone.
+FENCE_BRIDGE_M = 10.0
+
 
 def is_track_railway_way(tags: Tags) -> bool:
     """Railway ways that count as tracks for the crossing rule (strict: abandoned/disused too)."""
@@ -431,6 +446,11 @@ def is_track_railway_way(tags: Tags) -> bool:
 
 def is_linear_barrier_way(tags: Tags) -> bool:
     return tags.get("barrier") in LINEAR_BARRIERS
+
+
+def is_barrier_opening(tags: Tags) -> bool:
+    """A node where a wall, fence or hedge can be passed: a gate, stile, entrance..."""
+    return tags.get("barrier") in BARRIER_OPENINGS or "entrance" in tags
 
 
 def node_exclusion(
@@ -462,7 +482,7 @@ def node_exclusion(
         return "railway_unmapped_crossing"
     if on_fast_road and not (tags.get("highway") in CROSSING_HIGHWAY_NODES or "crossing" in tags):
         return "fast_road_unmarked_crossing"
-    if on_linear_barrier and not (tags.get("barrier") in BARRIER_OPENINGS or "entrance" in tags):
+    if on_linear_barrier and not is_barrier_opening(tags):
         return "barrier_no_opening"
     return None
 

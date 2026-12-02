@@ -1,37 +1,37 @@
 {
   "city": "lyon",
   "graph": {
-    "nodes": 126538,
-    "edges": 163399,
-    "ways": 74545,
-    "length_km": 4086.9,
-    "bytes": 8742356,
-    "gzip_bytes": 2533924
+    "nodes": 126495,
+    "edges": 163321,
+    "ways": 74509,
+    "length_km": 4084.7,
+    "bytes": 8738140,
+    "gzip_bytes": 2533049
   },
   "connectivity": {
-    "nodes_before": 134177,
-    "nodes_kept": 126538,
-    "node_share": 0.9431,
-    "length_share": 0.9558
+    "nodes_before": 134180,
+    "nodes_kept": 126495,
+    "node_share": 0.9427,
+    "length_share": 0.9555
   },
   "terrain": {
     "source": "Elevation: IGN RGE ALTI\u00ae",
     "edges_with_elevation_share": 1.0,
-    "edges_10pct_or_steeper": 1526,
+    "edges_10pct_or_steeper": 1522,
     "steepest_grade_pct": 70.4,
     "steepest_name": ""
   },
   "edges_by_highway": {
     "footway": {
-      "edges": 100272,
-      "km": 1995.6
+      "edges": 100206,
+      "km": 1993.6
     },
     "residential": {
       "edges": 17187,
       "km": 641.7
     },
     "service": {
-      "edges": 17112,
+      "edges": 17110,
       "km": 467.1
     },
     "unclassified": {
@@ -47,7 +47,7 @@
       "km": 125.0
     },
     "pedestrian": {
-      "edges": 4254,
+      "edges": 4251,
       "km": 116.5
     },
     "primary": {
@@ -67,8 +67,8 @@
       "km": 48.2
     },
     "steps": {
-      "edges": 2271,
-      "km": 26.5
+      "edges": 2264,
+      "km": 26.4
     },
     "track": {
       "edges": 229,
@@ -109,8 +109,8 @@
       "km": 0.51
     },
     "covered": {
-      "edges": 137,
-      "km": 1.26
+      "edges": 136,
+      "km": 1.25
     },
     "through_building": {
       "edges": 146,
@@ -121,24 +121,24 @@
       "km": 6.71
     },
     "may_close": {
-      "edges": 6724,
-      "km": 150.25
+      "edges": 6719,
+      "km": 150.04
     },
     "steps": {
-      "edges": 2271,
-      "km": 26.47
+      "edges": 2264,
+      "km": 26.4
     },
     "park_path": {
-      "edges": 11644,
-      "km": 311.28
+      "edges": 11624,
+      "km": 310.76
     },
     "unpaved": {
-      "edges": 6665,
-      "km": 234.65
+      "edges": 6645,
+      "km": 233.95
     },
     "lit": {
-      "edges": 87300,
-      "km": 1979.89
+      "edges": 87260,
+      "km": 1978.89
     },
     "informal": {
       "edges": 93,
@@ -146,11 +146,11 @@
     }
   },
   "steps": {
-    "total_steps": 65448,
-    "estimated_edges": 777
+    "total_steps": 65272,
+    "estimated_edges": 776
   },
   "distinct": {
-    "parks_on_paths": 326,
+    "parks_on_paths": 324,
     "buildings_passed_through": 91,
     "venues": {
       "mall": 8,
@@ -194,6 +194,7 @@
     "segments_dropped": {
       "construction_area": 145,
       "fast_road_crossing_geometry": 2,
+      "fence_crossing_geometry": 52,
       "military_area": 874,
       "node:barrier_no_opening": 1341,
       "node:fast_road_unmarked_crossing": 330,
@@ -222,6 +223,16 @@
       "fast_road_crossing_geometry": [
         1301748622,
         1301755158
+      ],
+      "fence_crossing_geometry": [
+        24988047,
+        53203690,
+        91243700,
+        122317544,
+        127686319,
+        157219687,
+        172117118,
+        197131039
       ],
       "military_area": [
         181748543,

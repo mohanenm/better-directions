@@ -137,6 +137,101 @@ def test_footway_crossing_a_trunk_at_grade_without_a_node_is_dropped(tmp_path):
     assert graph.dropped["fast_road_crossing_geometry"] == 4
 
 
+@pytest.mark.parametrize(
+    ("barrier", "path", "fence", "dropped"),
+    [
+        # A diagonal path from A1 to B2 crosses a fence line at (150, 50) with no shared node.
+        ({"barrier": "fence"}, {"highway": "footway"}, [30, 70], True),
+        ({"barrier": "wall"}, {"highway": "footway", "footway": "sidewalk"}, [30, 70], True),
+        ({"barrier": "hedge"}, {"highway": "path"}, [30, 70], True),
+        ({"barrier": "city_wall"}, {"highway": "steps"}, [30, 70], True),
+        ({"barrier": "fence"}, {"highway": "cycleway", "foot": "yes"}, [30, 70], True),
+        # A gate on the fence within 10 m of the crossing: the path goes through it.
+        ({"barrier": "fence"}, {"highway": "footway"}, [30, ("gate", 45), 70], False),
+        ({"barrier": "wall"}, {"highway": "footway"}, [30, ("entrance", 58), 70], False),
+        # A gate further away doesn't help.
+        ({"barrier": "fence"}, {"highway": "footway"}, [20, ("gate", 30), 70], True),
+        # The fence ends 2 m past the crossing: a drawing slip.
+        ({"barrier": "fence"}, {"highway": "footway"}, [48, 90], False),
+        # Roads and service roads that cross a fence nearly always have an unmapped gate.
+        ({"barrier": "fence"}, {"highway": "service"}, [30, 70], False),
+        ({"barrier": "wall"}, {"highway": "residential"}, [30, 70], False),
+        # Retaining walls, guard rails and ditches usually run beside the path.
+        ({"barrier": "retaining_wall"}, {"highway": "footway"}, [30, 70], False),
+        ({"barrier": "guard_rail"}, {"highway": "footway"}, [30, 70], False),
+        # Over or under the fence.
+        (
+            {"barrier": "fence"},
+            {"highway": "footway", "bridge": "yes", "layer": "1"},
+            [30, 70],
+            False,
+        ),
+        ({"barrier": "fence", "layer": "1"}, {"highway": "footway"}, [30, 70], False),
+    ],
+    ids=lambda v: v if isinstance(v, bool) else None,
+)
+def test_paths_crossing_a_fence_with_no_gate_near_are_dropped(
+    tmp_path, barrier, path, fence, dropped
+):
+    b = base_town()
+    shortcut = b.way(["A1", "B2"], path)
+    refs = []
+    for y in fence:
+        if isinstance(y, tuple):
+            refs.append(b.node(150, y[1], barrier=y[0]))
+        else:
+            refs.append(b.node(150, y))
+    b.way(refs, barrier)
+    graph, g = build(b, tmp_path)
+    assert graph.dropped["fence_crossing_geometry"] == int(dropped)
+    assert (shortcut not in way_ids(g)) == dropped
+    assert_output_is_safe(g)
+
+
+@pytest.mark.parametrize(
+    ("bridge_x", "covered", "dropped"),
+    [
+        (155, False, False),  # a bridge 5 m away: the fence is its railing, the path goes under
+        (180, False, True),  # a bridge 30 m away doesn't explain the fence
+        (None, True, False),  # a covered path is passing under something
+    ],
+)
+def test_fence_crossings_under_a_bridge_or_cover_are_kept(tmp_path, bridge_x, covered, dropped):
+    b = base_town()
+    shortcut = b.way(
+        ["A1", "B2"], {"highway": "footway", **({"covered": "yes"} if covered else {})}
+    )
+    b.way([b.node(150, 30), b.node(150, 70)], barrier="fence", fence_type="railing")
+    if bridge_x is not None:
+        b.way(
+            [b.node(bridge_x, 10), b.node(bridge_x, 90)],
+            highway="secondary",
+            bridge="yes",
+            layer="1",
+        )
+    graph, g = build(b, tmp_path)
+    assert graph.dropped["fence_crossing_geometry"] == int(dropped)
+    assert (shortcut not in way_ids(g)) == dropped
+
+
+def test_path_through_a_fenced_ring_needs_a_gate_at_each_side(tmp_path):
+    # A closed fence has no loose ends. The path enters the ring at (140, 40) and leaves at
+    # (160, 60); each segment is dropped unless the ring has a gate near where it crosses.
+    for gates in (False, True):
+        b = base_town()
+        b.node(150, 50, "P")
+        through = b.way(["A1", "P", "B2"], highway="footway")
+        corners = [(140, 30), (160, 30), (160, 70), (140, 70)]
+        ids = [b.node(x, y) for x, y in corners]
+        if gates:
+            ids.insert(2, b.node(160, 58, barrier="gate"))
+            ids.append(b.node(140, 42, barrier="gate"))
+        b.way([*ids, ids[0]], barrier="fence")
+        graph, g = build(b, tmp_path)
+        assert graph.dropped["fence_crossing_geometry"] == (0 if gates else 2)
+        assert (through in way_ids(g)) == gates
+
+
 def test_untagged_footway_through_a_building_is_dropped(tmp_path):
     b = base_town()
     b.ring([(120, 20), (180, 20), (180, 80), (120, 80)], building="yes")

@@ -1,18 +1,18 @@
 {
   "city": "copenhagen",
   "graph": {
-    "nodes": 55921,
-    "edges": 72477,
-    "ways": 32997,
-    "length_km": 2379.4,
-    "bytes": 4136284,
-    "gzip_bytes": 1204948
+    "nodes": 55861,
+    "edges": 72362,
+    "ways": 32960,
+    "length_km": 2376.9,
+    "bytes": 4131248,
+    "gzip_bytes": 1203790
   },
   "connectivity": {
-    "nodes_before": 59539,
-    "nodes_kept": 55921,
-    "node_share": 0.9392,
-    "length_share": 0.9622
+    "nodes_before": 59507,
+    "nodes_kept": 55861,
+    "node_share": 0.9387,
+    "length_share": 0.9618
   },
   "terrain": {
     "source": "none",
@@ -23,36 +23,36 @@
   },
   "edges_by_highway": {
     "footway": {
-      "edges": 31074,
-      "km": 742.7
+      "edges": 30998,
+      "km": 740.7
     },
     "residential": {
-      "edges": 13637,
+      "edges": 13627,
       "km": 616.9
     },
     "service": {
-      "edges": 10485,
+      "edges": 10479,
       "km": 375.7
     },
     "tertiary": {
-      "edges": 6442,
+      "edges": 6439,
       "km": 220.2
     },
     "path": {
-      "edges": 3518,
-      "km": 158.7
+      "edges": 3516,
+      "km": 158.4
     },
     "cycleway": {
-      "edges": 2079,
+      "edges": 2072,
       "km": 109.6
     },
     "unclassified": {
-      "edges": 842,
+      "edges": 841,
       "km": 37.2
     },
     "pedestrian": {
-      "edges": 1078,
-      "km": 35.5
+      "edges": 1075,
+      "km": 35.4
     },
     "living_street": {
       "edges": 817,
@@ -63,11 +63,11 @@
       "km": 27.8
     },
     "steps": {
-      "edges": 1453,
+      "edges": 1447,
       "km": 11.1
     },
     "track": {
-      "edges": 73,
+      "edges": 72,
       "km": 5.6
     },
     "secondary": {
@@ -113,36 +113,36 @@
       "km": 2.75
     },
     "may_close": {
-      "edges": 6499,
-      "km": 130.87
+      "edges": 6497,
+      "km": 130.85
     },
     "steps": {
-      "edges": 1453,
-      "km": 11.14
+      "edges": 1447,
+      "km": 11.07
     },
     "park_path": {
-      "edges": 12891,
-      "km": 352.29
+      "edges": 12878,
+      "km": 352.08
     },
     "unpaved": {
-      "edges": 8168,
-      "km": 313.14
+      "edges": 8129,
+      "km": 312.23
     },
     "lit": {
-      "edges": 38963,
-      "km": 1349.05
+      "edges": 38927,
+      "km": 1348.56
     },
     "informal": {
-      "edges": 744,
-      "km": 37.3
+      "edges": 742,
+      "km": 37.25
     }
   },
   "steps": {
-    "total_steps": 24846,
-    "estimated_edges": 420
+    "total_steps": 24678,
+    "estimated_edges": 418
   },
   "distinct": {
-    "parks_on_paths": 350,
+    "parks_on_paths": 349,
     "buildings_passed_through": 51,
     "venues": {
       "mall": 5,
@@ -185,7 +185,8 @@
     },
     "segments_dropped": {
       "construction_area": 111,
-      "military_area": 422,
+      "fence_crossing_geometry": 87,
+      "military_area": 421,
       "node:barrier_no_opening": 294,
       "node:fast_road_unmarked_crossing": 31,
       "node:node_access": 407,
@@ -194,11 +195,11 @@
       "node:node_locked": 108,
       "node:railway_unmapped_crossing": 109,
       "passage_not_public": 480,
-      "power_area": 177,
+      "power_area": 176,
       "prison_area": 65,
       "railway_crossing_geometry": 9,
-      "restricted_area": 1276,
-      "through_building_unmapped": 835
+      "restricted_area": 1274,
+      "through_building_unmapped": 829
     },
     "dropped_examples": {
       "construction_area": [
@@ -210,6 +211,16 @@
         111585320,
         111585327,
         111585331
+      ],
+      "fence_crossing_geometry": [
+        35262366,
+        35262367,
+        35262368,
+        42301365,
+        56322605,
+        88453166,
+        102467226,
+        116962123
       ],
       "military_area": [
         4220861,

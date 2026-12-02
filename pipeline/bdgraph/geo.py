@@ -99,6 +99,13 @@ def segments_cross(p1: Point, p2: Point, q1: Point, q2: Point) -> bool:
     return ((d1 > 0 > d2) or (d1 < 0 < d2)) and ((d3 > 0 > d4) or (d3 < 0 < d4))
 
 
+def crossing_point(p1: Point, p2: Point, q1: Point, q2: Point) -> Point:
+    """Where the lines through two crossing segments meet (call only when segments_cross)."""
+    d1, d2 = _orient(q1, q2, p1), _orient(q1, q2, p2)
+    t = d1 / (d1 - d2)
+    return (p1[0] + t * (p2[0] - p1[0]), p1[1] + t * (p2[1] - p1[1]))
+
+
 def sample_points(a: Point, b: Point, spacing: float) -> Iterator[Point]:
     """Interior points along a segment, at most `spacing` apart (always at least the midpoint)."""
     length = math.hypot(b[0] - a[0], b[1] - a[1])

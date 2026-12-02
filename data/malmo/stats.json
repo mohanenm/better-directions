@@ -1,18 +1,18 @@
 {
   "city": "malmo",
   "graph": {
-    "nodes": 27309,
-    "edges": 38367,
-    "ways": 15132,
-    "length_km": 1315.0,
-    "bytes": 2016872,
-    "gzip_bytes": 584233
+    "nodes": 27273,
+    "edges": 38312,
+    "ways": 15118,
+    "length_km": 1313.9,
+    "bytes": 2014304,
+    "gzip_bytes": 583429
   },
   "connectivity": {
-    "nodes_before": 27942,
-    "nodes_kept": 27309,
-    "node_share": 0.9773,
-    "length_share": 0.9856
+    "nodes_before": 27936,
+    "nodes_kept": 27273,
+    "node_share": 0.9763,
+    "length_share": 0.9851
   },
   "terrain": {
     "source": "none",
@@ -23,23 +23,23 @@
   },
   "edges_by_highway": {
     "footway": {
-      "edges": 15752,
-      "km": 464.8
+      "edges": 15710,
+      "km": 463.9
     },
     "residential": {
-      "edges": 6177,
+      "edges": 6176,
       "km": 281.5
     },
     "cycleway": {
-      "edges": 3936,
-      "km": 137.7
+      "edges": 3929,
+      "km": 137.5
     },
     "path": {
-      "edges": 3123,
+      "edges": 3120,
       "km": 118.9
     },
     "service": {
-      "edges": 3355,
+      "edges": 3353,
       "km": 108.1
     },
     "tertiary": {
@@ -113,24 +113,24 @@
       "km": 1.0
     },
     "may_close": {
-      "edges": 821,
-      "km": 22.49
+      "edges": 811,
+      "km": 22.4
     },
     "steps": {
       "edges": 288,
       "km": 2.13
     },
     "park_path": {
-      "edges": 4156,
-      "km": 139.13
+      "edges": 4139,
+      "km": 138.82
     },
     "unpaved": {
-      "edges": 2906,
-      "km": 112.41
+      "edges": 2888,
+      "km": 112.16
     },
     "lit": {
-      "edges": 12995,
-      "km": 482.38
+      "edges": 12988,
+      "km": 482.22
     },
     "informal": {
       "edges": 110,
@@ -182,6 +182,7 @@
     },
     "segments_dropped": {
       "construction_area": 400,
+      "fence_crossing_geometry": 34,
       "node:barrier_no_opening": 100,
       "node:fast_road_unmarked_crossing": 15,
       "node:node_access": 154,
@@ -205,6 +206,16 @@
         930768365,
         930768366,
         930768367
+      ],
+      "fence_crossing_geometry": [
+        31022441,
+        118517293,
+        149036429,
+        315144137,
+        336212197,
+        394897891,
+        760905638,
+        760905640
       ],
       "node:barrier_no_opening": [
         189255176,
