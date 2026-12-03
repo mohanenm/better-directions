@@ -2,14 +2,14 @@
   "city": "dc",
   "graph": {
     "nodes": 245257,
-    "edges": 333007,
-    "ways": 139671,
-    "length_km": 10932.7,
-    "bytes": 16968644,
-    "gzip_bytes": 5223580
+    "edges": 332992,
+    "ways": 139666,
+    "length_km": 10932.2,
+    "bytes": 16968024,
+    "gzip_bytes": 5223533
   },
   "connectivity": {
-    "nodes_before": 253450,
+    "nodes_before": 253456,
     "nodes_kept": 245257,
     "node_share": 0.9677,
     "length_share": 0.9734
@@ -17,14 +17,14 @@
   "terrain": {
     "source": "Elevation: USGS 3DEP",
     "edges_with_elevation_share": 1.0,
-    "edges_10pct_or_steeper": 2406,
+    "edges_10pct_or_steeper": 2407,
     "steepest_grade_pct": 66.8,
     "steepest_name": "Exorcist Steps"
   },
   "edges_by_highway": {
     "footway": {
-      "edges": 186814,
-      "km": 5052.4
+      "edges": 186799,
+      "km": 5052.0
     },
     "residential": {
       "edges": 53050,
@@ -43,15 +43,15 @@
       "km": 287.0
     },
     "cycleway": {
-      "edges": 3383,
-      "km": 230.3
+      "edges": 3384,
+      "km": 230.2
     },
     "secondary": {
       "edges": 5256,
       "km": 220.0
     },
     "path": {
-      "edges": 2666,
+      "edges": 2667,
       "km": 138.4
     },
     "unclassified": {
@@ -59,7 +59,7 @@
       "km": 96.8
     },
     "pedestrian": {
-      "edges": 3420,
+      "edges": 3418,
       "km": 64.8
     },
     "primary_link": {
@@ -129,24 +129,24 @@
       "km": 9.98
     },
     "may_close": {
-      "edges": 6019,
-      "km": 174.61
+      "edges": 6018,
+      "km": 174.58
     },
     "steps": {
       "edges": 2834,
-      "km": 20.29
+      "km": 20.28
     },
     "park_path": {
-      "edges": 21666,
-      "km": 714.38
+      "edges": 21663,
+      "km": 714.23
     },
     "unpaved": {
       "edges": 2773,
       "km": 226.12
     },
     "lit": {
-      "edges": 21943,
-      "km": 712.26
+      "edges": 21942,
+      "km": 712.25
     },
     "informal": {
       "edges": 264,
@@ -154,7 +154,7 @@
     }
   },
   "steps": {
-    "total_steps": 60787,
+    "total_steps": 60737,
     "estimated_edges": 2184
   },
   "distinct": {
@@ -203,6 +203,7 @@
     "segments_dropped": {
       "closed_site": 56,
       "construction_area": 1049,
+      "fence_crossing_geometry": 26,
       "military_area": 6248,
       "node:barrier_no_opening": 2165,
       "node:fast_road_unmarked_crossing": 1226,
@@ -216,7 +217,7 @@
       "prison_area": 99,
       "railway_crossing_geometry": 311,
       "restricted_area": 13388,
-      "through_building_unmapped": 1014
+      "through_building_unmapped": 1012
     },
     "dropped_examples": {
       "closed_site": [
@@ -238,6 +239,16 @@
         8795257,
         24936059,
         24936061
+      ],
+      "fence_crossing_geometry": [
+        28266817,
+        28266828,
+        28266840,
+        40759280,
+        220177238,
+        220177258,
+        289312997,
+        384199750
       ],
       "military_area": [
         6052873,

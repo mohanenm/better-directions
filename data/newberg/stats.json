@@ -1,17 +1,17 @@
 {
   "city": "newberg",
   "graph": {
-    "nodes": 8877,
-    "edges": 11499,
-    "ways": 5281,
+    "nodes": 8871,
+    "edges": 11492,
+    "ways": 5278,
     "length_km": 399.1,
-    "bytes": 616684,
-    "gzip_bytes": 188987
+    "bytes": 616312,
+    "gzip_bytes": 188929
   },
   "connectivity": {
-    "nodes_before": 9525,
-    "nodes_kept": 8877,
-    "node_share": 0.932,
+    "nodes_before": 9524,
+    "nodes_kept": 8871,
+    "node_share": 0.9314,
     "length_share": 0.8994
   },
   "terrain": {
@@ -23,8 +23,8 @@
   },
   "edges_by_highway": {
     "footway": {
-      "edges": 6799,
-      "km": 186.4
+      "edges": 6792,
+      "km": 186.3
     },
     "residential": {
       "edges": 1936,
@@ -159,6 +159,7 @@
     },
     "segments_dropped": {
       "construction_area": 235,
+      "fence_crossing_geometry": 4,
       "node:barrier_no_opening": 1,
       "node:fast_road_unmarked_crossing": 33,
       "node:node_access": 4,
@@ -178,6 +179,12 @@
         1421048051,
         1421048053,
         1423096975
+      ],
+      "fence_crossing_geometry": [
+        1261969591,
+        1261969596,
+        1261969600,
+        1261969602
       ],
       "node:barrier_no_opening": [
         1261362797

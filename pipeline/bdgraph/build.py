@@ -8,7 +8,8 @@ Pipeline:
   2. Ways pass: walkable ways (safety.way_exclusion), plus the railway, fast-road and linear-barrier
      ways the node and geometry checks need.
   3. Segments: drop any segment that touches an excluded node, crosses a railway or fast road
-     at grade without a shared node, or lies inside a building without being a mapped passage.
+     at grade without a shared node, is a footpath crossing a fence, wall or hedge with no gate
+     near, or lies inside a building without being a mapped passage.
   4. Simplify runs of segments into edges between junctions.
   5. Keep the largest strongly connected component, so every pair of nodes is routable.
   6. Encode (encode.py) and report stats (stats.py).
@@ -20,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import re
 import sys
 from collections import Counter, defaultdict
@@ -36,6 +38,7 @@ from bdgraph.geo import (
     LocalProjection,
     Point,
     Polygon,
+    crossing_point,
     haversine_m,
     point_segment_distance,
     sample_points,
@@ -102,6 +105,11 @@ class OsmData:
     barrier_nodes: set[int] = field(default_factory=set)
     rail_segments: list[tuple[Point, Point, int]] = field(default_factory=list)
     fast_segments: list[tuple[Point, Point, int]] = field(default_factory=list)
+    # Fences, walls and hedges for the crossing check: segments (a, b, layer, fence index), and
+    # per fence the points where it can be passed (gates, entrances) and its loose ends.
+    fence_segments: list[tuple[Point, Point, int, int]] = field(default_factory=list)
+    fences: list[tuple[list[Point], list[Point]]] = field(default_factory=list)
+    bridge_segments: list[tuple[Point, Point, int]] = field(default_factory=list)  # any bridge=*
     way_reasons: Counter[str] = field(default_factory=Counter)
     rail_values_crossed: Counter[str] = field(default_factory=Counter)
     pois: list[Poi] = field(default_factory=list)
@@ -356,8 +364,12 @@ def read_osm(
             data.rail_nodes.update(refs)
             if not _on_other_level(tags):
                 _add_segments(data.rail_segments, locs, proj, safety.layer_of(tags))
+        if tags.get("bridge") not in (None, "no"):
+            _add_segments(data.bridge_segments, locs, proj, safety.layer_of(tags))
         if safety.is_linear_barrier_way(tags):
             data.barrier_nodes.update(refs)
+            if tags["barrier"] in safety.CROSSING_BARRIERS and not _on_other_level(tags):
+                _add_fence(data, refs, locs, proj, safety.layer_of(tags))
 
         hw = tags.get("highway")
         if hw is None:
@@ -385,6 +397,22 @@ def _add_segments(out, locs, proj: LocalProjection, layer: int) -> None:
     for a, b in pairwise(pts):
         if a is not None and b is not None:
             out.append((a, b, layer))
+
+
+def _add_fence(data: OsmData, refs: list[int], locs, proj: LocalProjection, layer: int) -> None:
+    pts = [proj(*loc) if loc else None for loc in locs]
+    openings = [
+        p
+        for r, p in zip(refs, pts, strict=True)
+        if p is not None and safety.is_barrier_opening(data.node_tags.get(r, {}))
+    ]
+    # A closed ring has no loose ends.
+    ends = [] if refs[0] == refs[-1] else [p for p in (pts[0], pts[-1]) if p is not None]
+    fi = len(data.fences)
+    data.fences.append((openings, ends))
+    for a, b in pairwise(pts):
+        if a is not None and b is not None:
+            data.fence_segments.append((a, b, layer, fi))
 
 
 # --- Graph construction --------------------------------------------------------------------------
@@ -467,6 +495,17 @@ class _Spatial:
             self.fast.insert(i, _seg_bbox(a, b))
         self.rail_segments = data.rail_segments
         self.fast_segments = data.fast_segments
+        self.fence = GridIndex(50.0)
+        for i, (a, b, _, _) in enumerate(data.fence_segments):
+            self.fence.insert(i, _seg_bbox(a, b))
+        self.fence_segments = data.fence_segments
+        self.fences = data.fences
+        self.bridges = GridIndex(50.0)
+        r = safety.FENCE_BRIDGE_M
+        for i, (a, b, _) in enumerate(data.bridge_segments):
+            x0, y0, x1, y1 = _seg_bbox(a, b)
+            self.bridges.insert(i, (x0 - r, y0 - r, x1 + r, y1 + r))
+        self.bridge_segments = data.bridge_segments
 
     def area_at(self, index: GridIndex, p: Point) -> int:
         """Lowest area index containing p, or -1. Lowest index keeps results deterministic."""
@@ -516,6 +555,31 @@ class _Spatial:
             if qlayer == layer and segments_cross(a, b, q1, q2):
                 return True
         return False
+
+    def crosses_fence(self, a: Point, b: Point, layer: int) -> bool:
+        """The segment crosses a fence, wall or hedge on its layer with no shared node, no gate
+        on the barrier within FENCE_GATE_M of the crossing, no loose end within FENCE_END_M, and
+        no bridge within FENCE_BRIDGE_M (the barrier is then probably on the bridge above)."""
+        for si in sorted(self.fence.query_bbox(_seg_bbox(a, b))):
+            q1, q2, qlayer, fi = self.fence_segments[si]
+            if qlayer != layer or not segments_cross(a, b, q1, q2):
+                continue
+            x = crossing_point(a, b, q1, q2)
+            openings, ends = self.fences[fi]
+            if any(math.dist(x, g) <= safety.FENCE_GATE_M for g in openings):
+                continue
+            if any(math.dist(x, e) <= safety.FENCE_END_M for e in ends):
+                continue
+            if self.near_bridge(x):
+                continue
+            return True
+        return False
+
+    def near_bridge(self, p: Point) -> bool:
+        return any(
+            point_segment_distance(p, a, b) <= safety.FENCE_BRIDGE_M
+            for a, b, _ in (self.bridge_segments[i] for i in self.bridges.query_point(p))
+        )
 
 
 def _seg_bbox(a: Point, b: Point) -> tuple[float, float, float, float]:
@@ -585,6 +649,14 @@ def build_graph(city: City, osm_path: Path) -> Graph:
                     continue
                 if spatial.crosses(pa, pb, layer, "fast"):
                     drop("fast_road_crossing_geometry", way.osm_id)
+                    segs.append(None)
+                    continue
+                if (
+                    tags.get("highway") in safety.FENCE_RULE_PATHS
+                    and not safety.is_covered(tags)
+                    and spatial.crosses_fence(pa, pb, layer)
+                ):
+                    drop("fence_crossing_geometry", way.osm_id)
                     segs.append(None)
                     continue
             if not other_level:

@@ -10,6 +10,7 @@ These rules are hard-coded, and no mode or setting can change them. The test ora
 - Never on construction, any `railway=*` way, driveways onto private property, or roads with motorway rules (`motorroad=yes`).
 - Never on motorways or trunk roads unless they have `foot=yes` or a mapped sidewalk.
 - Railways are crossed only at mapped crossings with foot access.
+- A footpath never crosses a mapped fence, wall or hedge drawn across it unless there's a gate or entrance on that barrier within 10 m, or the barrier ends within 3 m (a drawing slip). Roads and service roads drawn across a fence are kept, because they nearly always have a gate the map doesn't show. So are paths across retaining walls, guard rails and ditches, which usually run beside a path rather than across it, and paths that pass under a bridge within 10 m of the crossing or are tagged `covered=yes`, where the "fence" is usually the railing or embankment wall of the structure above.
 
 ## Ground the public can't enter
 

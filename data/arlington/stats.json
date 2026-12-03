@@ -1,37 +1,37 @@
 {
   "city": "arlington",
   "graph": {
-    "nodes": 103750,
-    "edges": 140340,
-    "ways": 60080,
-    "length_km": 4941.7,
-    "bytes": 7399776,
-    "gzip_bytes": 2398670
+    "nodes": 103746,
+    "edges": 140322,
+    "ways": 60075,
+    "length_km": 4941.3,
+    "bytes": 7399108,
+    "gzip_bytes": 2398372
   },
   "connectivity": {
     "nodes_before": 108059,
-    "nodes_kept": 103750,
+    "nodes_kept": 103746,
     "node_share": 0.9601,
     "length_share": 0.9715
   },
   "terrain": {
     "source": "Elevation: USGS 3DEP",
     "edges_with_elevation_share": 1.0,
-    "edges_10pct_or_steeper": 1465,
+    "edges_10pct_or_steeper": 1466,
     "steepest_grade_pct": 66.8,
     "steepest_name": "Exorcist Steps"
   },
   "edges_by_highway": {
     "footway": {
-      "edges": 72039,
-      "km": 2151.0
+      "edges": 72026,
+      "km": 2150.7
     },
     "residential": {
       "edges": 23417,
       "km": 1203.2
     },
     "service": {
-      "edges": 23431,
+      "edges": 23429,
       "km": 737.2
     },
     "tertiary": {
@@ -47,15 +47,15 @@
       "km": 151.2
     },
     "cycleway": {
-      "edges": 1804,
+      "edges": 1803,
       "km": 122.4
     },
     "path": {
-      "edges": 1966,
-      "km": 104.6
+      "edges": 1965,
+      "km": 104.5
     },
     "pedestrian": {
-      "edges": 2358,
+      "edges": 2357,
       "km": 31.7
     },
     "unclassified": {
@@ -121,23 +121,23 @@
       "km": 8.61
     },
     "may_close": {
-      "edges": 5003,
-      "km": 120.54
+      "edges": 5001,
+      "km": 120.51
     },
     "steps": {
       "edges": 1434,
-      "km": 11.52
+      "km": 11.5
     },
     "park_path": {
-      "edges": 11692,
-      "km": 359.74
+      "edges": 11686,
+      "km": 359.59
     },
     "unpaved": {
       "edges": 1770,
       "km": 125.29
     },
     "lit": {
-      "edges": 10205,
+      "edges": 10204,
       "km": 385.43
     },
     "informal": {
@@ -146,7 +146,7 @@
     }
   },
   "steps": {
-    "total_steps": 34157,
+    "total_steps": 34107,
     "estimated_edges": 1109
   },
   "distinct": {
@@ -192,6 +192,7 @@
     },
     "segments_dropped": {
       "construction_area": 550,
+      "fence_crossing_geometry": 21,
       "military_area": 3249,
       "node:barrier_no_opening": 1735,
       "node:fast_road_unmarked_crossing": 592,
@@ -216,6 +217,16 @@
         452305563,
         504331866,
         532407006
+      ],
+      "fence_crossing_geometry": [
+        28266817,
+        28266828,
+        28266840,
+        40759280,
+        289312997,
+        294042176,
+        582718561,
+        888768279
       ],
       "military_area": [
         8795637,
