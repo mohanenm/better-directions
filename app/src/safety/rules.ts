@@ -70,7 +70,7 @@ const CROSSING_HIGHWAY_NODES = new Set(["crossing", "traffic_signals"]);
 const has = (set: Set<string>, v: string | undefined): boolean => v !== undefined && set.has(v);
 
 // Busy roads whose sidewalks are mapped separately, or that have none, aren't walked down the middle.
-const BUSY_CARRIAGEWAYS = new Set(["primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link"]);
+export const BUSY_CARRIAGEWAYS: ReadonlySet<string> = new Set(["primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link"]);
 
 export function sidewalksMappedSeparately(tags: Tags): boolean {
   if (tags["sidewalk"] === "separate" || tags["sidewalk:both"] === "separate") return true;

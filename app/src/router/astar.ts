@@ -9,6 +9,7 @@
 import type { Graph } from "../graph/graph";
 import { haversineM } from "./geometry";
 import { MinHeap } from "./heap";
+import { sidewalkFactors } from "./sidewalks";
 import { MAX_SPEED_MS, edgeTimeSeconds } from "./time";
 
 export interface CostModel {
@@ -46,11 +47,17 @@ export interface RouteOptions {
   maxTimeS?: number;
 }
 
+export interface RouterOptions {
+  /** Cost factor on busy carriageways with a sidewalk mapped beside them (1 turns it off). */
+  sidewalkFactor?: number;
+}
+
 export class CostModelError extends Error {}
 
 export class Router {
   readonly g: Graph;
   private readonly timeS: Float32Array;
+  private readonly sidewalk: Float32Array;
   private readonly cost: Float64Array;
   private readonly time: Float64Array;
   private readonly parent: Int32Array;
@@ -61,8 +68,9 @@ export class Router {
   private readonly heap = new MinHeap(4096);
   private gen = 0;
 
-  constructor(g: Graph) {
+  constructor(g: Graph, opts: RouterOptions = {}) {
     this.g = g;
+    this.sidewalk = sidewalkFactors(g, opts.sidewalkFactor);
     const states = g.edgeCount * 2;
     this.timeS = new Float32Array(states);
     for (let e = 0; e < g.edgeCount; e++) {
@@ -111,7 +119,8 @@ export class Router {
       // Query-time safety re-check: only directions the load-time audit allowed.
       if (!(g.allowedDirs[e]! & (d & 1 ? 2 : 1))) return;
       const t = this.timeS[d]!;
-      const c = model.edgeCost(g, d, t, prev);
+      // The sidewalk factor is at least 1, so minCostPerSecond stays a lower bound.
+      const c = model.edgeCost(g, d, t, prev) * this.sidewalk[e]!;
       if (!(c < Infinity)) return;
       if (c < model.minCostPerSecond * t - 1e-9) {
         throw new CostModelError(`${model.id}: edge cost ${c} is below minCostPerSecond × time`);

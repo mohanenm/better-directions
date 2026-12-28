@@ -75,6 +75,32 @@ def grid() -> OsmBuilder:
     return b
 
 
+def sidewalk() -> OsmBuilder:
+    """A busy road with its sidewalk mapped beside it on one side (see app/test/sidewalks.test.ts).
+
+    - Avenue P0-P1-P2: primary, sidewalk:left=no, sidewalk:right=separate (200 m).
+    - Sidewalk Q0-Q1-Q2, 12 m to the south, joined to the road at each end by a short footway.
+    - Quiet Street R0-R2, 150 m south: a much longer way round.
+    """
+    b = OsmBuilder()
+    for i in range(3):
+        b.node(i * 100, 0, f"P{i}")
+        b.node(i * 100, -12, f"Q{i}")
+    b.node(0, -150, "R0")
+    b.node(200, -150, "R2")
+    b.way(
+        ["P0", "P1", "P2"],
+        highway="primary",
+        name="Avenue",
+        **{"sidewalk:left": "no", "sidewalk:right": "separate"},
+    )
+    b.way(["Q0", "Q1", "Q2"], highway="footway", footway="sidewalk", name="Avenue sidewalk")
+    b.way(["P0", "Q0"], highway="footway", name="West link")
+    b.way(["P2", "Q2"], highway="footway", name="East link")
+    b.way(["Q0", "R0", "R2", "Q2"], highway="residential", name="Quiet Street")
+    return b
+
+
 def build_fixture(builder: OsmBuilder, tmp: Path, slope: float | None = None) -> bytes:
     graph = build_graph(town_city(), builder.write(tmp))
     if slope is not None:
@@ -89,4 +115,5 @@ def build_fixture(builder: OsmBuilder, tmp: Path, slope: float | None = None) ->
 FIXTURES = {
     "minitown.bin": lambda tmp: build_fixture(minitown(), tmp / "minitown.osm"),
     "grid.bin": lambda tmp: build_fixture(grid(), tmp / "grid.osm", slope=GRID_SLOPE),
+    "sidewalk.bin": lambda tmp: build_fixture(sidewalk(), tmp / "sidewalk.osm"),
 }

@@ -18,6 +18,7 @@
 
 ### Changed
 
+- Routes follow a busy road's mapped sidewalk instead of the road's centre line, where the sidewalk is mapped as its own way on one side (the usual tagging of divided roads in the US). The road is still walkable where no sidewalk way runs nearby. In DC the share of normal routes drawn down such a road fell from 7.5% of their length to 0.1%, with no change in median walking time.
 - On touch screens every control is at least 44 px tall: chips, choices, checkboxes, selects, the "More options" toggle, the sheet handle and the map popup's close button. Each direction's whole row is now its button. With a mouse or trackpad the layout is unchanged; every control there was already at least 24 px. Nothing scrolls sideways at 200% zoom or at 320 px wide.
 - A crawl's summary says how long the walk after the last stop is, back to the start or on to the end ("Walk back from the last stop: 12 min"). That walk has no limit of its own beyond the crawl's length.
 - The README's Safety section is now three lines. Every rule, tag by tag, is in [docs/SAFETY.md](docs/SAFETY.md), and the test oracle is written from that page.

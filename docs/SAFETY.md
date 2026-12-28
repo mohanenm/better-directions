@@ -18,7 +18,7 @@ Never on military land at all. Prisons, construction sites, power plants and sub
 
 ## Busy roads
 
-On a busy road with no sidewalk on either side, nothing. Where the sidewalk is mapped as a separate way on both sides, the router uses those. Where it's mapped separately on one side only, the route may follow the road's line: walk on that sidewalk.
+On a busy road with no sidewalk on either side, nothing. Where the sidewalk is mapped as a separate way on both sides, the router uses those. Where it's mapped separately on one side only, the road stays walkable, since you walk on that sidewalk. Routes prefer the mapped sidewalk where one runs nearby, so the line on the map, the time and the crossings are usually the sidewalk's; that's a routing preference, not one of these rules.
 
 ## Through buildings
 
